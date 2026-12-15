@@ -17,7 +17,7 @@ import {
 type NavItem = {
   label: string;
   href: string;
-  icon: "dashboard" | "overview" | "subjects" | "covered" | "statistics" ;
+  icon: "overview" | "subjects" | "covered" | "statistics";
 };
 
 type ChapterStat = {
@@ -45,7 +45,6 @@ type SubjectStat = {
 type SortMode = "percent_desc" | "remaining_desc" | "name_asc";
 
 const NAV_ITEMS: NavItem[] = [
-  { label: "Dashboard", href: "/dashboard", icon: "dashboard" },
   { label: "Overview", href: "/dashboard/overview", icon: "overview" },
   { label: "Subjects", href: "/dashboard/subjects", icon: "subjects" },
   { label: "Covered", href: "/dashboard/covered", icon: "covered" },
@@ -54,15 +53,6 @@ const NAV_ITEMS: NavItem[] = [
 
 function NavIcon({ name }: { name: NavItem["icon"] }) {
   switch (name) {
-    case "dashboard":
-      return (
-        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 shrink-0" aria-hidden="true">
-          <rect x="3" y="3" width="6" height="6" rx="1.25" />
-          <rect x="11" y="3" width="6" height="4" rx="1.25" />
-          <rect x="11" y="9" width="6" height="8" rx="1.25" />
-          <rect x="3" y="11" width="6" height="6" rx="1.25" />
-        </svg>
-      );
     case "overview":
       return (
         <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 shrink-0" aria-hidden="true">
@@ -91,14 +81,6 @@ function NavIcon({ name }: { name: NavItem["icon"] }) {
           <path d="M4 16V10" />
           <path d="M10 16V4" />
           <path d="M16 16v-8" />
-        </svg>
-      );
-    case "sql":
-      return (
-        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 shrink-0" aria-hidden="true">
-          <ellipse cx="10" cy="5" rx="6" ry="2.2" />
-          <path d="M4 5v10c0 1.2 2.7 2.2 6 2.2s6-1 6-2.2V5" />
-          <path d="M4 10c0 1.2 2.7 2.2 6 2.2s6-1 6-2.2" />
         </svg>
       );
   }
@@ -131,24 +113,6 @@ function SignOutIcon() {
       <path d="M12.5 3.5H6.5A1.5 1.5 0 0 0 5 5v10a1.5 1.5 0 0 0 1.5 1.5h6" />
       <path d="M10.5 10H17" />
       <path d="M14.5 7.5 17 10l-2.5 2.5" />
-    </svg>
-  );
-}
-
-function RefreshIcon({ spinning }: { spinning: boolean }) {
-  return (
-    <svg
-      viewBox="0 0 20 20"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.7"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={`h-3.5 w-3.5 shrink-0 ${spinning ? "animate-spin" : ""}`}
-      aria-hidden="true"
-    >
-      <path d="M16.5 10a6.5 6.5 0 1 1-1.9-4.6L17 7.8" />
-      <path d="M17 3.5v4.3h-4.3" />
     </svg>
   );
 }
@@ -230,7 +194,7 @@ function SubjectWorkloadGraph({
   if (items.length === 0) {
     return (
       <p className="py-8 text-center text-[13.5px] text-[#6E6D68]">
-        No subject data to plot yet.
+        No subject statistics available.
       </p>
     );
   }
@@ -241,14 +205,14 @@ function SubjectWorkloadGraph({
         <div className="flex items-center gap-4">
           <span className="inline-flex items-center gap-1.5">
             <span className="h-2.5 w-2.5 shrink-0 rounded-sm bg-[#486851]" />
-            <span>Covered share</span>
+            <span>Covered</span>
           </span>
           <span className="inline-flex items-center gap-1.5">
             <span className="h-2.5 w-2.5 shrink-0 rounded-sm bg-[#DCD8CE]" />
-            <span>Remaining share</span>
+            <span>Remaining</span>
           </span>
         </div>
-        <span>Click a column to filter chapters</span>
+        <span>Click column to filter chapters</span>
       </div>
 
       <div className="flex h-56 items-end gap-3 overflow-x-auto border-b border-[#E6E3DB] pb-3 pt-6 sm:gap-5">
@@ -265,7 +229,7 @@ function SubjectWorkloadGraph({
               key={item.id}
               type="button"
               onClick={() => onSelect(isSelected ? "all" : item.id)}
-              title={`${item.name}: ${item.percent}% (${item.coveredTopics} covered, ${item.remainingTopics} remaining across ${item.chaptersCount} chapters)`}
+              title={`${item.name}: ${item.percent}% (${item.coveredTopics} covered, ${item.remainingTopics} remaining)`}
               className="group flex h-full min-w-[72px] flex-1 flex-col items-center justify-end gap-1.5 focus:outline-none"
             >
               <span className="text-[12px] font-semibold tabular-nums text-[#486851]">
@@ -309,11 +273,9 @@ function SubjectWorkloadGraph({
   );
 }
 
-async function fetchSyllabusFromSupabase(
-  uid: string,
-  fallbackKey: string
-): Promise<Subject[]> {
+async function fetchStatsData(uid: string, fallbackKey: string): Promise<Subject[]> {
   const supabase = createClient();
+  const localCache = loadUserSyllabus(fallbackKey);
 
   const { data: subjRows, error: subjErr } = await supabase
     .from("subjects")
@@ -322,12 +284,7 @@ async function fetchSyllabusFromSupabase(
     .order("created_at", { ascending: true });
 
   if (subjErr) throw new Error(subjErr.message);
-
-  const localCache = loadUserSyllabus(fallbackKey);
-
-  if (!subjRows || subjRows.length === 0) {
-    return localCache;
-  }
+  if (!subjRows || subjRows.length === 0) return localCache;
 
   const subjectIds = subjRows.map((s) => s.id);
   const { data: chapRows, error: chapErr } = await supabase
@@ -384,32 +341,11 @@ async function fetchSyllabusFromSupabase(
     chaptersBySubject.set(c.subject_id, list);
   }
 
-  const remoteSubjects: Subject[] = subjRows.map((s) => {
-    const dbChapters = chaptersBySubject.get(s.id) ?? [];
-    const cachedSubject = localCache.find(
-      (cs) => cs.id === s.id || cs.name.toLowerCase() === s.name.toLowerCase()
-    );
-
-    return {
-      id: s.id,
-      name: s.name,
-      chapters:
-        dbChapters.length > 0 ? dbChapters : cachedSubject?.chapters ?? [],
-    };
-  });
-
-  for (const cached of localCache) {
-    const existsInRemote = remoteSubjects.some(
-      (rs) =>
-        rs.id === cached.id ||
-        rs.name.toLowerCase() === cached.name.toLowerCase()
-    );
-    if (!existsInRemote) {
-      remoteSubjects.push(cached);
-    }
-  }
-
-  return remoteSubjects;
+  return subjRows.map((s) => ({
+    id: s.id,
+    name: s.name,
+    chapters: chaptersBySubject.get(s.id) ?? [],
+  }));
 }
 
 export default function StatisticsPage() {
@@ -423,10 +359,8 @@ export default function StatisticsPage() {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const [selectedSubjectId, setSelectedSubjectId] = useState<string>("all");
-  const [chapterSearch, setChapterSearch] = useState("");
   const [sortMode, setSortMode] = useState<SortMode>("percent_desc");
   const [dbError, setDbError] = useState<string | null>(null);
-  const [refreshing, setRefreshing] = useState(false);
 
   useEffect(() => {
     setMobileOpen(false);
@@ -441,79 +375,69 @@ export default function StatisticsPage() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [mobileOpen]);
 
-  const syncLatestSyllabus = useCallback(
-    async (uid: string | null, key: string) => {
-      setRefreshing(true);
-      setDbError(null);
-
+  const syncStats = useCallback(
+    async (uid: string | null, key: string, isCancelled?: () => boolean) => {
       const cached = loadUserSyllabus(key);
-      setSubjects(cached);
-
-      if (!uid) {
-        setRefreshing(false);
-        return;
+      if (!isCancelled?.()) {
+        setSubjects(cached);
+        setDbError(null);
       }
+      if (!uid) return;
 
       try {
-        const remote = await fetchSyllabusFromSupabase(uid, key);
+        const remote = await fetchStatsData(uid, key);
+        if (isCancelled?.()) return;
         setSubjects(remote);
         saveUserSyllabus(key, remote);
       } catch (err) {
-        setDbError(
-          err instanceof Error ? err.message : "Could not sync latest chapters."
-        );
-      } finally {
-        setRefreshing(false);
+        if (!isCancelled?.()) {
+          setDbError(err instanceof Error ? err.message : "Failed to load statistics.");
+        }
       }
     },
     []
   );
 
   useEffect(() => {
+    let cancelled = false;
     const supabase = createClient();
 
     supabase.auth.getUser().then(({ data: { user } }) => {
+      if (cancelled) return;
       if (!user) {
         router.replace("/login");
         return;
       }
-
-      const userEmail = user.email ?? null;
-      const key = user.id || userEmail || "guest";
-
-      setEmail(userEmail);
+      const key = user.id || user.email || "guest";
+      setEmail(user.email ?? null);
       setUserId(user.id);
       setStorageKey(key);
-
-      void syncLatestSyllabus(user.id, key);
+      void syncStats(user.id, key, () => cancelled);
     });
-  }, [router, syncLatestSyllabus]);
+
+    return () => {
+      cancelled = true;
+    };
+  }, [router, syncStats]);
 
   useEffect(() => {
     if (!storageKey) return;
+    let cancelled = false;
 
-    const handleFocusOrVisible = () => {
+    const onVisible = () => {
       if (document.visibilityState === "visible") {
-        void syncLatestSyllabus(userId, storageKey);
+        void syncStats(userId, storageKey, () => cancelled);
       }
     };
 
-    const handleStorage = (event: StorageEvent) => {
-      if (!event.key || event.key.includes(storageKey)) {
-        setSubjects(loadUserSyllabus(storageKey));
-      }
-    };
-
-    window.addEventListener("focus", handleFocusOrVisible);
-    document.addEventListener("visibilitychange", handleFocusOrVisible);
-    window.addEventListener("storage", handleStorage);
-
+    window.addEventListener("focus", onVisible);
+    document.addEventListener("visibilitychange", onVisible);
     return () => {
-      window.removeEventListener("focus", handleFocusOrVisible);
-      document.removeEventListener("visibilitychange", handleFocusOrVisible);
-      window.removeEventListener("storage", handleStorage);
+      cancelled = true;
+      window.removeEventListener("focus", onVisible);
+      document.removeEventListener("visibilitychange", onVisible);
     };
-  }, [userId, storageKey, syncLatestSyllabus]);
+  }, [userId, storageKey, syncStats]);
 
   const summary = useMemo(() => calculateSyllabusSummary(subjects), [subjects]);
 
@@ -559,9 +483,7 @@ export default function StatisticsPage() {
 
     return [...base].sort((a, b) => {
       if (sortMode === "remaining_desc") {
-        return (
-          b.remainingTopics - a.remainingTopics || a.name.localeCompare(b.name)
-        );
+        return b.remainingTopics - a.remainingTopics || a.name.localeCompare(b.name);
       }
       if (sortMode === "name_asc") {
         return a.name.localeCompare(b.name);
@@ -577,16 +499,8 @@ export default function StatisticsPage() {
 
   const visibleChapters = useMemo<ChapterStat[]>(() => {
     const targetSubjects = focusedSubject ? [focusedSubject] : subjectStats;
-    const allChaps = targetSubjects.flatMap((s) => s.chapters);
-    const q = chapterSearch.trim().toLowerCase();
-
-    if (!q) return allChaps;
-    return allChaps.filter(
-      (ch) =>
-        ch.title.toLowerCase().includes(q) ||
-        ch.subjectName.toLowerCase().includes(q)
-    );
-  }, [focusedSubject, subjectStats, chapterSearch]);
+    return targetSubjects.flatMap((s) => s.chapters);
+  }, [focusedSubject, subjectStats]);
 
   const sidebarContent = useMemo(
     () => (
@@ -599,7 +513,6 @@ export default function StatisticsPage() {
             >
               SyllabusOS
             </Link>
-
             <button
               type="button"
               onClick={() => setMobileOpen(false)}
@@ -667,15 +580,10 @@ export default function StatisticsPage() {
           '"Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
       }}
     >
-      {/* Mobile Top Bar (< md) */}
       <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-[#E6E3DB] bg-[#FAF9F6]/95 px-4 backdrop-blur md:hidden">
-        <Link
-          href="/dashboard"
-          className="text-[16px] font-semibold tracking-[-0.02em] text-[#111815]"
-        >
+        <Link href="/dashboard" className="text-[16px] font-semibold tracking-[-0.02em] text-[#111815]">
           SyllabusOS
         </Link>
-
         <button
           type="button"
           onClick={() => setMobileOpen(true)}
@@ -688,12 +596,9 @@ export default function StatisticsPage() {
         </button>
       </header>
 
-      {/* Smooth Mobile Drawer (< md) */}
       <div
         className={`fixed inset-0 z-40 flex transition-opacity duration-300 ease-out md:hidden ${
-          mobileOpen
-            ? "pointer-events-auto opacity-100"
-            : "pointer-events-none opacity-0"
+          mobileOpen ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"
         }`}
         role="dialog"
         aria-modal="true"
@@ -712,15 +617,12 @@ export default function StatisticsPage() {
         </aside>
       </div>
 
-      {/* Desktop Sticky Sidebar (md+) */}
       <aside className="hidden w-64 shrink-0 border-r border-[#E6E3DB] bg-[#F7F5EF] md:sticky md:top-0 md:block md:h-screen lg:w-72">
         {sidebarContent}
       </aside>
 
-      {/* Main Content */}
       <main className="min-w-0 flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-10 lg:py-10">
         <div className="mx-auto max-w-6xl space-y-6">
-          {/* Header & Live Sync Controls */}
           <div className="flex flex-col justify-between gap-4 border-b border-[#E6E3DB] pb-5 sm:flex-row sm:items-end">
             <div className="flex items-center gap-3">
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#E6E3DB] bg-[#F7F5EF] text-[#486851]">
@@ -731,31 +633,17 @@ export default function StatisticsPage() {
                   Statistics
                 </h1>
                 <p className="text-[13px] tabular-nums text-[#525754]">
-                  {summary.subjectsCount} subjects · {summary.chaptersCount}{" "}
-                  chapters · {summary.completedTopics}/{summary.totalTopics} topics
+                  {summary.subjectsCount} subjects · {summary.chaptersCount} chapters ·{" "}
+                  {summary.completedTopics}/{summary.totalTopics} topics
                 </p>
               </div>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  if (storageKey) {
-                    void syncLatestSyllabus(userId, storageKey);
-                  }
-                }}
-                disabled={refreshing}
-                className="inline-flex items-center gap-1.5 rounded-md border border-[#DCD8CE] bg-[#F7F5EF] px-3 py-2 text-[13px] font-medium text-[#111815] transition-colors duration-150 hover:bg-[#ECE8DE] disabled:opacity-60"
-              >
-                <RefreshIcon spinning={refreshing} />
-                <span>{refreshing ? "Syncing..." : "Refresh"}</span>
-              </button>
-
               <select
                 value={sortMode}
                 onChange={(e) => setSortMode(e.target.value as SortMode)}
-                aria-label="Sort subjects by"
+                aria-label="Sort subject statistics"
                 className="rounded-md border border-[#DCD8CE] bg-[#F7F5EF] px-3 py-2 text-[13px] font-medium text-[#111815] focus:border-[#486851] focus:outline-none"
               >
                 <option value="percent_desc">Sort: Highest %</option>
@@ -766,7 +654,7 @@ export default function StatisticsPage() {
               <select
                 value={selectedSubjectId}
                 onChange={(e) => setSelectedSubjectId(e.target.value)}
-                aria-label="Filter by subject"
+                aria-label="Filter statistics by subject"
                 className="rounded-md border border-[#DCD8CE] bg-[#F7F5EF] px-3 py-2 text-[13px] font-medium text-[#111815] focus:border-[#486851] focus:outline-none"
               >
                 <option value="all">All subjects ({subjectStats.length})</option>
@@ -788,7 +676,7 @@ export default function StatisticsPage() {
             </div>
           )}
 
-          {/* Overall Ring + Key Metrics */}
+          {/* Overall Ring & Counters */}
           <section className="grid grid-cols-1 gap-5 rounded-xl border border-[#E6E3DB] bg-[#F7F5EF] p-5 sm:p-6 lg:grid-cols-12 lg:items-center">
             <div className="flex flex-col items-center justify-center gap-2 rounded-lg border border-[#E6E3DB] bg-[#FAF9F6] p-5 lg:col-span-4">
               <ProgressCircle
@@ -799,14 +687,14 @@ export default function StatisticsPage() {
                 sublabel="Covered"
               />
               <p className="mt-1 text-[13px] font-medium text-[#111815]">
-                Overall Syllabus Progress
+                Completion Rate
               </p>
               <p className="text-[12px] tabular-nums text-[#6E6D68]">
                 {summary.completedTopics} of {summary.totalTopics} topics
               </p>
             </div>
 
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:col-span-8 lg:grid-cols-2">
+            <div className="grid grid-cols-2 gap-4 lg:col-span-8">
               <div className="flex items-center justify-between rounded-lg border border-[#E6E3DB] bg-[#FAF9F6] p-4">
                 <div>
                   <p className="text-[11.5px] text-[#6E6D68]">Subjects</p>
@@ -849,7 +737,7 @@ export default function StatisticsPage() {
             </div>
           </section>
 
-          {/* Stacked Subject Workload Graph */}
+          {/* Subject Workload Graph */}
           <section className="rounded-xl border border-[#E6E3DB] bg-[#F7F5EF] p-5 sm:p-6">
             <div className="flex items-center justify-between border-b border-[#E6E3DB] pb-3.5">
               <div className="flex items-center gap-2">
@@ -880,14 +768,13 @@ export default function StatisticsPage() {
                 </h2>
               </div>
               <span className="text-[12px] text-[#6E6D68]">
-                Click a card to filter chapters
+                Click card to filter chapters
               </span>
             </div>
 
             {subjectStats.length === 0 ? (
               <p className="py-8 text-center text-[13.5px] text-[#6E6D68]">
-                No subjects recorded yet. Add subjects and chapters to see
-                visual statistics.
+                No subject statistics available yet.
               </p>
             ) : (
               <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -897,9 +784,7 @@ export default function StatisticsPage() {
                     <button
                       key={subj.id}
                       type="button"
-                      onClick={() =>
-                        setSelectedSubjectId(isFocused ? "all" : subj.id)
-                      }
+                      onClick={() => setSelectedSubjectId(isFocused ? "all" : subj.id)}
                       className={`flex items-center gap-4 rounded-xl border bg-[#FAF9F6] p-4 text-left transition-colors duration-150 ${
                         isFocused
                           ? "border-[#486851]"
@@ -917,14 +802,8 @@ export default function StatisticsPage() {
                           {subj.name}
                         </p>
                         <p className="mt-0.5 text-[12px] tabular-nums text-[#6E6D68]">
-                          {subj.chaptersCount}{" "}
-                          {subj.chaptersCount === 1 ? "chapter" : "chapters"} ·{" "}
+                          {subj.chaptersCount} {subj.chaptersCount === 1 ? "chapter" : "chapters"} ·{" "}
                           {subj.coveredTopics}/{subj.totalTopics} topics
-                        </p>
-                        <p className="mt-1.5 text-[11.5px] font-medium text-[#486851]">
-                          {isFocused
-                            ? "Filtered to this subject"
-                            : "Click to filter chapters"}
                         </p>
                       </div>
                     </button>
@@ -934,47 +813,32 @@ export default function StatisticsPage() {
             )}
           </section>
 
-          {/* Dynamic Chapter Breakdown */}
+          {/* Chapter Statistics */}
           <section className="rounded-xl border border-[#E6E3DB] bg-[#F7F5EF] p-5 sm:p-6">
-            <div className="flex flex-col justify-between gap-3 border-b border-[#E6E3DB] pb-3.5 sm:flex-row sm:items-center">
+            <div className="flex items-center justify-between border-b border-[#E6E3DB] pb-3.5">
               <div className="flex items-center gap-2.5">
                 <ChapterBadgeIcon />
                 <h2 className="text-[15px] font-semibold text-[#111815]">
                   {focusedSubject
-                    ? `${focusedSubject.name} — Chapters (${visibleChapters.length})`
-                    : `All Chapters (${visibleChapters.length})`}
+                    ? `${focusedSubject.name} — Chapter Statistics (${visibleChapters.length})`
+                    : `Chapter Statistics (${visibleChapters.length})`}
                 </h2>
-                {focusedSubject && (
-                  <button
-                    type="button"
-                    onClick={() => setSelectedSubjectId("all")}
-                    className="ml-1 text-[12.5px] font-medium text-[#486851] hover:underline"
-                  >
-                    Show all
-                  </button>
-                )}
               </div>
-
-              <input
-                type="search"
-                value={chapterSearch}
-                onChange={(e) => setChapterSearch(e.target.value)}
-                placeholder="Search chapter name..."
-                aria-label="Search chapters"
-                className="w-full rounded-md border border-[#DCD8CE] bg-[#FAF9F6] px-3 py-1.5 text-[13px] text-[#111815] placeholder-[#8A8881] focus:border-[#486851] focus:outline-none sm:w-56"
-              />
+              {focusedSubject && (
+                <button
+                  type="button"
+                  onClick={() => setSelectedSubjectId("all")}
+                  className="text-[12.5px] font-medium text-[#486851] hover:underline"
+                >
+                  All subjects
+                </button>
+              )}
             </div>
 
             {visibleChapters.length === 0 ? (
-              <div className="mt-4 rounded-lg border border-dashed border-[#DCD8CE] bg-[#FAF9F6] px-5 py-7 text-center">
-                <p className="text-[13.5px] font-medium text-[#111815]">
-                  No chapters found for this view
-                </p>
-                <p className="mt-1 text-[12.5px] text-[#6E6D68]">
-                  Try clearing the search filter, selecting another subject, or
-                  clicking Refresh.
-                </p>
-              </div>
+              <p className="py-8 text-center text-[13.5px] text-[#6E6D68]">
+                No chapter statistics available for this selection.
+              </p>
             ) : (
               <ul className="mt-4 divide-y divide-[#E6E3DB] rounded-lg border border-[#E6E3DB] bg-[#FAF9F6]">
                 {visibleChapters.map((chap) => (
@@ -989,9 +853,8 @@ export default function StatisticsPage() {
                           {chap.title}
                         </p>
                         <p className="text-[12px] tabular-nums text-[#6E6D68]">
-                          {chap.subjectName} · {chap.coveredTopics}/
-                          {chap.totalTopics} topics covered · {chap.remainingTopics}{" "}
-                          left
+                          {chap.subjectName} · {chap.coveredTopics}/{chap.totalTopics} covered ·{" "}
+                          {chap.remainingTopics} remaining
                         </p>
                       </div>
                     </div>
