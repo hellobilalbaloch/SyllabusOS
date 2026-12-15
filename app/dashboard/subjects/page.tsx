@@ -127,11 +127,15 @@ function ChevronIcon({ expanded }: { expanded: boolean }) {
   );
 }
 
-function createId(prefix: string) {
+function createId() {
   if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
-    return `${prefix}_${crypto.randomUUID()}`;
+    return crypto.randomUUID();
   }
-  return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+    const r = (Math.random() * 16) | 0;
+    const v = c === "x" ? r : (r & 0x3) | 0x8;
+    return v.toString(16);
+  });
 }
 
 async function fetchSubjectsFromDb(uid: string, fallbackKey: string): Promise<Subject[]> {
@@ -312,7 +316,7 @@ export default function SubjectsPage() {
     const trimmed = newSubjectName.trim();
     if (!trimmed) return;
 
-    const id = createId("subj");
+    const id = createId();
     const created: Subject = { id, name: trimmed, chapters: [] };
     const next = [...subjects, created];
 
@@ -350,7 +354,7 @@ export default function SubjectsPage() {
 
     const targetSubject = subjects.find((s) => s.id === subjectId);
     const position = targetSubject ? targetSubject.chapters.length : 0;
-    const chapterId = createId("chap");
+    const chapterId = createId();
 
     const next = subjects.map((s) =>
       s.id === subjectId
@@ -405,7 +409,7 @@ export default function SubjectsPage() {
     const title = (topicInputs[chapterId] ?? "").trim();
     if (!title) return;
 
-    const topicId = createId("top");
+    const topicId = createId();
     const updatedAt = new Date().toISOString();
     const newTopic: Topic = { id: topicId, title, completed: false, updatedAt };
 
