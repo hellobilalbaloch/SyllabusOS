@@ -6,6 +6,26 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/app/lib/supabase/client";
 import { logout } from "@/app/actions/auth";
 
+function SignOutIcon() {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 20 20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="h-4 w-4"
+      aria-hidden="true"
+    >
+      <path d="M12.5 3.5H6.5A1.5 1.5 0 0 0 5 5v10a1.5 1.5 0 0 0 1.5 1.5h6" />
+      <path d="M10.5 10H17" />
+      <path d="M14.5 7.5 17 10l-2.5 2.5" />
+    </svg>
+  );
+}
+
 function DashboardContent() {
   const router = useRouter();
   const [userEmail, setUserEmail] = useState<string | null>(null);
@@ -96,9 +116,10 @@ export default function DashboardPage() {
           <form action={logout}>
             <button
               type="submit"
-              className="rounded-md border border-[#DCD8CE] bg-[#FAF9F6] px-3.5 py-1.5 text-[14px] font-medium text-[#111815] transition-colors duration-200 hover:border-[#486851]/50 hover:bg-[#F2EFE8]"
+              className="inline-flex items-center gap-2 rounded-md bg-[#C43E32] px-3.5 py-1.5 text-[14px] font-medium text-[#FAF9F6] transition-colors duration-200 hover:bg-[#A83227]"
             >
-              Sign out
+              <SignOutIcon />
+              <span>Sign out</span>
             </button>
           </form>
         </div>
