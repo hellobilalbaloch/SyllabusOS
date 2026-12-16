@@ -17,7 +17,7 @@ import {
 type NavItem = {
   label: string;
   href: string;
-  icon: "overview" | "subjects" | "covered" | "statistics";
+  icon: "overview" | "subjects" | "covered" | "statistics" | "achievements";
 };
 
 type CoveredTopicEntry = {
@@ -33,26 +33,21 @@ const NAV_ITEMS: NavItem[] = [
   { label: "Subjects", href: "/dashboard/subjects", icon: "subjects" },
   { label: "Covered", href: "/dashboard/covered", icon: "covered" },
   { label: "Statistics", href: "/dashboard/statistics", icon: "statistics" },
+  { label: "Achievements", href: "/dashboard/achievements", icon: "achievements" },
 ];
 
-function NavIcon({
-  name,
-  className = "h-4 w-4 shrink-0",
-}: {
-  name: NavItem["icon"];
-  className?: string;
-}) {
+function NavIcon({ name }: { name: NavItem["icon"] }) {
   switch (name) {
     case "overview":
       return (
-        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 shrink-0" aria-hidden="true">
           <circle cx="10" cy="10" r="7" />
-          <path d="M10 6.5v3.8l2.4 1.7" />
+          <path d="M10 6v4l2.5 2" />
         </svg>
       );
     case "subjects":
       return (
-        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 shrink-0" aria-hidden="true">
           <path d="M4.5 4A1.5 1.5 0 0 1 6 2.5h9.5v15H6A1.5 1.5 0 0 1 4.5 16V4Z" />
           <path d="M4.5 14.5H15.5" />
           <path d="M7.5 6.5h5" />
@@ -60,38 +55,28 @@ function NavIcon({
       );
     case "covered":
       return (
-        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 shrink-0" aria-hidden="true">
           <path d="M17 10a7 7 0 1 1-2.05-4.95" />
           <path d="m7.5 10 2 2 4.5-4.5" />
         </svg>
       );
     case "statistics":
       return (
-        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 shrink-0" aria-hidden="true">
           <path d="M4 16V10" />
           <path d="M10 16V4" />
           <path d="M16 16v-8" />
         </svg>
       );
+    case "achievements":
+      return (
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 shrink-0" aria-hidden="true">
+          <path d="M12.5 3.5H7.5v4.8a2.5 2.5 0 0 0 5 0V3.5Z" />
+          <path d="M7.5 5H5.5a1.5 1.5 0 0 0 0 3h2M12.5 5h2a1.5 1.5 0 0 1 0 3h-2" />
+          <path d="M10 10.8v3.7M7.2 16.5h5.6" />
+        </svg>
+      );
   }
-}
-
-function BrandMarkIcon() {
-  return (
-    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 shrink-0 text-[#FAF9F6]" aria-hidden="true">
-      <path d="M4 5.5 10 3l6 2.5v9L10 17l-6-2.5v-9Z" />
-      <path d="M10 3v14M4 5.5l6 2.5 6-2.5" />
-    </svg>
-  );
-}
-
-function UserBadgeIcon() {
-  return (
-    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5 shrink-0 text-[#7A7870]" aria-hidden="true">
-      <circle cx="10" cy="6.8" r="2.8" />
-      <path d="M4.8 16.2a5.5 5.5 0 0 1 10.4 0" />
-    </svg>
-  );
 }
 
 function MenuIcon({ open }: { open: boolean }) {
@@ -108,7 +93,7 @@ function MenuIcon({ open }: { open: boolean }) {
 
 function SignOutIcon() {
   return (
-    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 shrink-0" aria-hidden="true">
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 shrink-0" aria-hidden="true">
       <path d="M12.5 3.5H6.5A1.5 1.5 0 0 0 5 5v10a1.5 1.5 0 0 0 1.5 1.5h6" />
       <path d="M10.5 10H17" />
       <path d="M14.5 7.5 17 10l-2.5 2.5" />
@@ -137,22 +122,6 @@ function CheckIcon() {
   return (
     <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="h-3 w-3 shrink-0" aria-hidden="true">
       <path d="m2.5 7.2 3 3 6-6.2" />
-    </svg>
-  );
-}
-
-function ArrowRightIcon() {
-  return (
-    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5 shrink-0" aria-hidden="true">
-      <path d="M3.5 8h9M9 4.5 12.5 8 9 11.5" />
-    </svg>
-  );
-}
-
-function SyncSpinnerIcon() {
-  return (
-    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" className="h-3.5 w-3.5 shrink-0 animate-spin text-[#3E5C46]" aria-hidden="true">
-      <path d="M10 3a7 7 0 1 1-6.3 4" />
     </svg>
   );
 }
@@ -389,36 +358,32 @@ export default function CoveredPage() {
 
   const sidebarContent = useMemo(
     () => (
-      <div className="flex h-full flex-col justify-between overflow-y-auto overscroll-y-contain scroll-smooth bg-[#F1EFE9] px-4 py-6">
-        <div className="min-w-0 space-y-7">
-          <div className="flex items-center justify-between px-1.5">
+      <div className="flex h-full flex-col justify-between overflow-y-auto overscroll-y-contain touch-pan-y bg-[#F7F5EF] px-4 py-5 sm:px-5 sm:py-6">
+        <div className="min-w-0 space-y-6">
+          <div className="flex items-center justify-between px-1">
             <Link
               href="/dashboard"
-              className="flex items-center gap-2.5 truncate text-[17px] font-semibold tracking-[-0.025em] text-[#141715]"
+              className="truncate text-[18px] font-semibold tracking-[-0.02em] text-[#111815]"
             >
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#3E5C46]">
-                <BrandMarkIcon />
-              </span>
-              <span className="truncate">SyllabusOS</span>
+              SyllabusOS
             </Link>
             <button
               type="button"
               onClick={() => setMobileOpen(false)}
               aria-label="Close navigation menu"
-              className="rounded-lg p-1.5 text-[#5C615E] transition-colors duration-150 hover:bg-[#E5E1D7] hover:text-[#141715] md:hidden"
+              className="rounded-md p-1.5 text-[#525754] transition-colors duration-150 hover:bg-[#EAE6DC] hover:text-[#111815] md:hidden"
             >
               <MenuIcon open={true} />
             </button>
           </div>
 
-          <div className="min-w-0 border-b border-[#E3DFD5] px-2 pb-5">
-            <div className="flex items-center gap-1.5 text-[11px] font-medium tracking-[0.04em] text-[#7A7870]">
-              <UserBadgeIcon />
-              <span>Account</span>
-            </div>
+          <div className="min-w-0 rounded-lg border border-[#E6E3DB] bg-[#FAF9F6] px-3.5 py-2.5">
+            <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-[#6E6D68]">
+              Logged in as
+            </p>
             <p
               title={email ?? undefined}
-              className="mt-1 truncate text-[13px] font-medium text-[#141715]"
+              className="mt-0.5 truncate text-[13px] font-medium text-[#111815]"
             >
               {email ?? "Active session"}
             </p>
@@ -431,10 +396,10 @@ export default function CoveredPage() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13.5px] font-medium transition-colors duration-150 ${
+                  className={`flex items-center gap-2.5 rounded-md px-3.5 py-2 text-[14px] font-medium transition-colors duration-150 ${
                     isActive
-                      ? "bg-[#3E5C46] text-[#FAF9F6]"
-                      : "text-[#2C2F2D] hover:bg-[#E6E2D8]"
+                      ? "bg-[#486851] text-[#FAF9F6]"
+                      : "text-[#1A1A1A] hover:bg-[#ECE8DE]"
                   }`}
                 >
                   <NavIcon name={item.icon} />
@@ -445,11 +410,11 @@ export default function CoveredPage() {
           </nav>
         </div>
 
-        <div className="border-t border-[#E3DFD5] pt-4">
+        <div className="mt-8 border-t border-[#E6E3DB] pt-4">
           <form action={logout}>
             <button
               type="submit"
-              className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-[#E3C7C3] bg-[#FFFFFF] px-3 py-2 text-[13px] font-medium text-[#B5372C] transition-colors duration-150 hover:bg-[#FDF2F1]"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-[#C43E32] px-3.5 py-2 text-[14px] font-medium text-[#FAF9F6] transition-colors duration-150 hover:bg-[#A83227]"
             >
               <SignOutIcon />
               <span>Sign out</span>
@@ -463,29 +428,26 @@ export default function CoveredPage() {
 
   return (
     <div
-      className="min-h-screen w-full overflow-x-hidden bg-[#F8F6F1] text-[#141715] antialiased md:flex"
+      className="min-h-dvh w-full bg-[#FAF9F6] text-[#1A1A1A] antialiased md:flex"
       style={{
         fontFamily:
           '"Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
       }}
     >
       {/* Mobile Header */}
-      <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-[#E6E2D8] bg-[#F8F6F1]/90 px-4 backdrop-blur-md md:hidden">
+      <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-[#E6E3DB] bg-[#FAF9F6]/95 px-4 backdrop-blur md:hidden">
         <Link
           href="/dashboard"
-          className="flex items-center gap-2 text-[16px] font-semibold tracking-[-0.02em] text-[#141715]"
+          className="text-[16px] font-semibold tracking-[-0.02em] text-[#111815]"
         >
-          <span className="flex h-6 w-6 items-center justify-center rounded-md bg-[#3E5C46]">
-            <BrandMarkIcon />
-          </span>
-          <span>SyllabusOS</span>
+          SyllabusOS
         </Link>
         <button
           type="button"
           onClick={() => setMobileOpen(true)}
           aria-label="Open navigation menu"
           aria-expanded={mobileOpen}
-          className="inline-flex items-center gap-2 rounded-lg border border-[#E0DCD2] bg-[#F1EFE9] px-3 py-1.5 text-[13px] font-medium text-[#141715] transition-colors duration-150 hover:bg-[#E6E2D8]"
+          className="inline-flex items-center gap-2 rounded-md border border-[#E6E3DB] bg-[#F7F5EF] px-3 py-1.5 text-[13px] font-medium text-[#111815] transition-colors duration-150 hover:bg-[#ECE8DE]"
         >
           <MenuIcon open={false} />
           <span>Menu</span>
@@ -494,7 +456,7 @@ export default function CoveredPage() {
 
       {/* Mobile Drawer */}
       <div
-        className={`fixed inset-0 z-40 flex transition-opacity duration-200 ease-out md:hidden ${
+        className={`fixed inset-0 z-40 flex transition-opacity duration-300 ease-out md:hidden ${
           mobileOpen ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"
         }`}
         role="dialog"
@@ -502,11 +464,11 @@ export default function CoveredPage() {
         aria-hidden={!mobileOpen}
       >
         <div
-          className="fixed inset-0 bg-[#141715]/25 backdrop-blur-[1px] transition-opacity duration-200"
+          className="fixed inset-0 bg-[#111815]/30 backdrop-blur-[1px] transition-opacity duration-300 ease-out"
           onClick={() => setMobileOpen(false)}
         />
         <aside
-          className={`relative z-10 h-full w-[82vw] max-w-xs border-r border-[#E3DFD5] bg-[#F1EFE9] will-change-transform transition-transform duration-200 ease-out ${
+          className={`relative z-10 h-full w-[82vw] max-w-xs border-r border-[#E6E3DB] bg-[#F7F5EF] shadow-xl will-change-transform transition-transform duration-300 ease-out ${
             mobileOpen ? "translate-x-0" : "-translate-x-full"
           }`}
         >
@@ -515,28 +477,27 @@ export default function CoveredPage() {
       </div>
 
       {/* Desktop Sidebar */}
-      <aside className="hidden w-60 shrink-0 border-r border-[#E6E2D8] bg-[#F1EFE9] md:sticky md:top-0 md:block md:h-screen">
+      <aside className="hidden w-64 shrink-0 border-r border-[#E6E3DB] bg-[#F7F5EF] md:sticky md:top-0 md:block md:h-screen lg:w-72">
         {sidebarContent}
       </aside>
 
-      {/* Main Content */}
+      {/* Main Scrollable Content */}
       <main
         ref={mainScrollRef}
-        className="min-w-0 flex-1 overflow-y-auto overscroll-y-contain scroll-smooth px-5 py-7 sm:px-8 sm:py-9 lg:px-12 lg:py-10 md:h-screen"
+        className="min-w-0 flex-1 h-[calc(100dvh-3.5rem)] overflow-y-auto overscroll-y-contain scroll-smooth touch-pan-y px-4 py-5 sm:px-6 sm:py-8 lg:px-10 lg:py-10 md:h-screen"
       >
-        <div className="mx-auto max-w-5xl space-y-7 pb-8">
+        <div className="mx-auto max-w-6xl space-y-5 pb-20 sm:space-y-6 sm:pb-12">
           {/* Header */}
-          <div className="flex flex-col justify-between gap-4 border-b border-[#E6E2D8] pb-6 sm:flex-row sm:items-end">
-            <div className="flex items-start gap-3.5">
-              <div className="mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#E0DCD2] bg-[#FFFFFF] text-[#3E5C46]">
-                <NavIcon name="covered" className="h-5 w-5" />
+          <div className="flex flex-col justify-between gap-3.5 border-b border-[#E6E3DB] pb-4 sm:flex-row sm:items-end sm:pb-5">
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#E6E3DB] bg-[#F7F5EF] text-[#486851]">
+                <NavIcon name="covered" />
               </div>
-              <div>
-                <p className="text-[12px] font-medium text-[#3E5C46]">Completion Log</p>
-                <h1 className="mt-0.5 text-[26px] font-semibold tracking-[-0.03em] text-[#141715]">
+              <div className="min-w-0">
+                <h1 className="text-[20px] font-semibold tracking-[-0.02em] text-[#111815] sm:text-[24px]">
                   Covered
                 </h1>
-                <p className="mt-0.5 text-[13px] tabular-nums text-[#7A7870]">
+                <p className="text-[12.5px] tabular-nums text-[#525754] sm:text-[13px]">
                   {summary.completedTopics} of {summary.totalTopics} topics covered (
                   {summary.completionPercent}%)
                 </p>
@@ -545,23 +506,20 @@ export default function CoveredPage() {
 
             <div className="flex flex-wrap items-center gap-2.5">
               {isSaving && (
-                <span className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[#3E5C46]">
-                  <SyncSpinnerIcon />
-                  <span>Saving…</span>
-                </span>
+                <span className="text-[12.5px] font-medium text-[#486851]">Saving…</span>
               )}
               <Link
                 href="/dashboard/subjects"
-                className="inline-flex items-center gap-2 rounded-xl bg-[#3E5C46] px-4 py-2 text-[13px] font-medium text-[#FAF9F6] transition-colors hover:bg-[#324B39]"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-[#486851] px-4 py-2 text-[13.5px] font-medium text-[#FAF9F6] transition-colors duration-150 hover:bg-[#3B5642] sm:w-auto"
               >
+                <NavIcon name="subjects" />
                 <span>Manage Subjects</span>
-                <ArrowRightIcon />
               </Link>
             </div>
           </div>
 
           {/* Search & Subject Filter */}
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-12 sm:gap-3">
             <div className="relative flex items-center sm:col-span-8">
               <span className="pointer-events-none absolute left-3.5">
                 <SearchIcon />
@@ -570,16 +528,16 @@ export default function CoveredPage() {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search covered topics, chapters, or subjects…"
+                placeholder="Search covered topics or chapters…"
                 aria-label="Search covered topics"
-                className="w-full rounded-xl border border-[#E0DCD2] bg-[#FFFFFF] py-2 pl-10 pr-9 text-[13.5px] text-[#141715] placeholder:text-[#9A9890] transition-colors focus:border-[#3E5C46] focus:outline-none"
+                className="w-full rounded-lg border border-[#E6E3DB] bg-[#FFFFFF] py-2.5 pl-10 pr-9 text-[13.5px] text-[#111815] placeholder:text-[#9A9890] focus:border-[#486851] focus:outline-none sm:py-2"
               />
               {searchQuery.length > 0 && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery("")}
                   aria-label="Clear search"
-                  className="absolute right-2.5 rounded-md p-1 text-[#8D8B83] transition-colors hover:bg-[#F4F2EC] hover:text-[#141715]"
+                  className="absolute right-2.5 rounded-md p-1 text-[#8D8B83] hover:bg-[#F4F2EC] hover:text-[#111815]"
                 >
                   <ClearIcon />
                 </button>
@@ -591,7 +549,7 @@ export default function CoveredPage() {
                 value={subjectFilter}
                 onChange={(e) => setSubjectFilter(e.target.value)}
                 aria-label="Filter covered topics by subject"
-                className="w-full rounded-xl border border-[#E0DCD2] bg-[#FFFFFF] px-3.5 py-2 text-[13.5px] font-medium text-[#141715] focus:border-[#3E5C46] focus:outline-none"
+                className="w-full rounded-lg border border-[#E6E3DB] bg-[#FFFFFF] px-3.5 py-2.5 text-[13.5px] font-medium text-[#111815] focus:border-[#486851] focus:outline-none sm:py-2"
               >
                 <option value="all">All subjects ({allCoveredEntries.length})</option>
                 {subjects.map((s) => (
@@ -604,26 +562,32 @@ export default function CoveredPage() {
           </div>
 
           {/* Covered Topics List */}
-          <section className="overflow-hidden rounded-2xl border border-[#E6E2D8] bg-[#FFFFFF]">
-            <div className="flex items-center justify-between border-b border-[#EFECE4] px-6 py-4">
-              <h2 className="text-[15px] font-semibold tracking-[-0.015em] text-[#141715]">
+          <section className="overflow-hidden rounded-xl border border-[#E6E3DB] bg-[#F7F5EF]">
+            <div className="flex items-center justify-between border-b border-[#E6E3DB] px-4 py-3.5 sm:px-5 sm:py-4">
+              <h2 className="text-[14.5px] font-semibold text-[#111815] sm:text-[15px]">
                 Completed Topics
               </h2>
-              <span className="text-[12px] tabular-nums text-[#7A7870]">
+              <span className="text-[12px] tabular-nums text-[#6E6D68]">
                 Showing {filteredCovered.length}
               </span>
             </div>
 
             {filteredCovered.length === 0 ? (
-              <div className="px-6 py-12 text-center text-[13px] text-[#7A7870]">
+              <div className="bg-[#FAF9F6] px-5 py-10 text-center text-[13px] text-[#6E6D68] sm:px-6 sm:py-12">
                 {allCoveredEntries.length === 0 ? (
                   <>
                     No topics marked covered yet. Check off topics in{" "}
-                    <Link href="/dashboard/overview" className="font-medium text-[#3E5C46] underline">
+                    <Link
+                      href="/dashboard/overview"
+                      className="font-medium text-[#486851] underline underline-offset-4"
+                    >
                       Overview
                     </Link>{" "}
                     or{" "}
-                    <Link href="/dashboard/subjects" className="font-medium text-[#3E5C46] underline">
+                    <Link
+                      href="/dashboard/subjects"
+                      className="font-medium text-[#486851] underline underline-offset-4"
+                    >
                       Subjects
                     </Link>
                     .
@@ -633,11 +597,11 @@ export default function CoveredPage() {
                 )}
               </div>
             ) : (
-              <div className="divide-y divide-[#EFECE4]">
+              <div className="divide-y divide-[#E6E3DB] bg-[#FAF9F6]">
                 {filteredCovered.map((entry) => (
                   <div
                     key={entry.topic.id}
-                    className="flex items-center justify-between gap-4 px-6 py-3.5 transition-colors hover:bg-[#FCFBFA]"
+                    className="flex flex-col items-start gap-2 px-4 py-3.5 transition-colors hover:bg-[#F7F5EF] sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-5"
                   >
                     <button
                       type="button"
@@ -648,23 +612,23 @@ export default function CoveredPage() {
                           entry.topic.id
                         )
                       }
-                      title="Click to unmark as covered"
+                      title="Tap to unmark as covered"
                       className="flex min-w-0 flex-1 items-start gap-3 text-left"
                     >
-                      <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-[5px] border border-[#3E5C46] bg-[#3E5C46] text-[#FAF9F6]">
+                      <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-[4px] border border-[#486851] bg-[#486851] text-[#FAF9F6]">
                         <CheckIcon />
                       </span>
-                      <div className="min-w-0">
-                        <p className="text-[13.5px] font-medium text-[#141715]">
+                      <div className="min-w-0 flex-1">
+                        <p className="break-words text-[13.5px] font-medium leading-snug text-[#111815]">
                           {entry.topic.title}
                         </p>
-                        <p className="mt-0.5 truncate text-[11.5px] text-[#7A7870]">
+                        <p className="mt-1 break-words text-[12px] text-[#6E6D68]">
                           {entry.subjectName} · {entry.chapterTitle}
                         </p>
                       </div>
                     </button>
 
-                    <span className="shrink-0 rounded-full bg-[#F2F7F3] px-3 py-1 text-[11.5px] font-medium text-[#3E5C46]">
+                    <span className="ml-7 inline-block shrink-0 rounded-md bg-[#EBF1EC] px-2.5 py-1 text-[11px] font-medium text-[#486851] sm:ml-0 sm:text-[11.5px]">
                       {entry.subjectName}
                     </span>
                   </div>
