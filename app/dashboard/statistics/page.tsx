@@ -13,11 +13,17 @@ import {
   type Subject,
   type Topic,
 } from "@/app/lib/syllabus-storage";
+import {
+  calcAverageAccuracy,
+  createEmptyAchievementsStore,
+  loadAchievementsStore,
+  type AchievementsStore,
+} from "@/app/dashboard/achievements/page";
 
 type NavItem = {
   label: string;
   href: string;
-  icon: "overview" | "subjects" | "covered" | "statistics";
+  icon: "overview" | "subjects" | "covered" | "statistics" | "achievements";
 };
 
 type ChapterStat = {
@@ -42,13 +48,12 @@ type SubjectStat = {
   chapters: ChapterStat[];
 };
 
-type SortMode = "percent_desc" | "remaining_desc" | "name_asc";
-
 const NAV_ITEMS: NavItem[] = [
   { label: "Overview", href: "/dashboard/overview", icon: "overview" },
   { label: "Subjects", href: "/dashboard/subjects", icon: "subjects" },
   { label: "Covered", href: "/dashboard/covered", icon: "covered" },
   { label: "Statistics", href: "/dashboard/statistics", icon: "statistics" },
+  { label: "Achievements", href: "/dashboard/achievements", icon: "achievements" },
 ];
 
 function NavIcon({ name }: { name: NavItem["icon"] }) {
@@ -83,16 +88,15 @@ function NavIcon({ name }: { name: NavItem["icon"] }) {
           <path d="M16 16v-8" />
         </svg>
       );
+    case "achievements":
+      return (
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 shrink-0" aria-hidden="true">
+          <path d="M12.5 3.5H7.5v4.8a2.5 2.5 0 0 0 5 0V3.5Z" />
+          <path d="M7.5 5H5.5a1.5 1.5 0 0 0 0 3h2M12.5 5h2a1.5 1.5 0 0 1 0 3h-2" />
+          <path d="M10 10.8v3.7M7.2 16.5h5.6" />
+        </svg>
+      );
   }
-}
-
-function ChapterBadgeIcon() {
-  return (
-    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 shrink-0 text-[#486851]" aria-hidden="true">
-      <path d="M4.5 4A1.5 1.5 0 0 1 6 2.5h9.5v15H6A1.5 1.5 0 0 1 4.5 16V4Z" />
-      <path d="M7.5 7h5M7.5 10.5h3.5" />
-    </svg>
-  );
 }
 
 function MenuIcon({ open }: { open: boolean }) {
@@ -119,7 +123,7 @@ function SignOutIcon() {
 
 function ProgressCircle({
   percent,
-  size = 112,
+  size = 116,
   strokeWidth = 9,
   label,
   sublabel,
@@ -182,19 +186,11 @@ function ProgressCircle({
   );
 }
 
-function SubjectWorkloadGraph({
-  items,
-  selectedId,
-  onSelect,
-}: {
-  items: SubjectStat[];
-  selectedId: string;
-  onSelect: (id: string) => void;
-}) {
+function SubjectWorkloadGraph({ items }: { items: SubjectStat[] }) {
   if (items.length === 0) {
     return (
-      <p className="py-8 text-center text-[13.5px] text-[#6E6D68]">
-        No subject statistics available.
+      <p className="py-6 text-center text-[13px] text-[#6E6D68]">
+        No subject statistics available yet.
       </p>
     );
   }
@@ -212,12 +208,11 @@ function SubjectWorkloadGraph({
             <span>Remaining</span>
           </span>
         </div>
-        <span>Click column to filter chapters</span>
+        <span className="tabular-nums">0% – 100%</span>
       </div>
 
-      <div className="flex h-56 items-end gap-3 overflow-x-auto border-b border-[#E6E3DB] pb-3 pt-6 sm:gap-5">
+      <div className="flex h-52 items-end gap-3 overflow-x-auto border-b border-[#E6E3DB] pb-3 pt-6 sm:gap-5">
         {items.map((item) => {
-          const isSelected = selectedId === item.id;
           const hasTopics = item.totalTopics > 0;
           const coveredPct = hasTopics
             ? Math.round((item.coveredTopics / item.totalTopics) * 100)
@@ -225,21 +220,19 @@ function SubjectWorkloadGraph({
           const remainingPct = hasTopics ? 100 - coveredPct : 0;
 
           return (
-            <button
+            <div
               key={item.id}
-              type="button"
-              onClick={() => onSelect(isSelected ? "all" : item.id)}
-              title={`${item.name}: ${item.percent}% (${item.coveredTopics} covered, ${item.remainingTopics} remaining)`}
-              className="group flex h-full min-w-[72px] flex-1 flex-col items-center justify-end gap-1.5 focus:outline-none"
+              title={`${item.name}: ${item.percent}% (${item.coveredTopics}/${item.totalTopics} topics)`}
+              className="flex h-full min-w-[70px] flex-1 flex-col items-center justify-end gap-1.5"
             >
               <span className="text-[12px] font-semibold tabular-nums text-[#486851]">
                 {item.percent}%
               </span>
               <span className="text-[11px] tabular-nums text-[#6E6D68]">
-                {item.chaptersCount} ch · {item.remainingTopics} left
+                {item.remainingTopics} left
               </span>
 
-              <div className="flex h-36 w-full max-w-[46px] flex-col justify-end overflow-hidden rounded-t-md bg-[#F2EFE8]">
+              <div className="flex h-32 w-full max-w-[44px] flex-col justify-end overflow-hidden rounded-t-md bg-[#F2EFE8]">
                 {hasTopics && remainingPct > 0 && (
                   <div
                     className="w-full bg-[#DCD8CE] transition-all duration-500 ease-out"
@@ -248,24 +241,16 @@ function SubjectWorkloadGraph({
                 )}
                 {hasTopics && coveredPct > 0 && (
                   <div
-                    className={`w-full transition-all duration-500 ease-out ${
-                      isSelected
-                        ? "bg-[#334B3A]"
-                        : "bg-[#486851] group-hover:bg-[#3B5642]"
-                    }`}
+                    className="w-full bg-[#486851] transition-all duration-500 ease-out"
                     style={{ height: `${coveredPct}%` }}
                   />
                 )}
               </div>
 
-              <span
-                className={`w-full truncate text-center text-[12px] font-medium ${
-                  isSelected ? "text-[#486851]" : "text-[#1A1A1A]"
-                }`}
-              >
+              <span className="w-full truncate text-center text-[12px] font-medium text-[#1A1A1A]">
                 {item.name}
               </span>
-            </button>
+            </div>
           );
         })}
       </div>
@@ -273,7 +258,7 @@ function SubjectWorkloadGraph({
   );
 }
 
-async function fetchStatsData(uid: string, fallbackKey: string): Promise<Subject[]> {
+async function fetchUserSyllabus(uid: string, fallbackKey: string): Promise<Subject[]> {
   const supabase = createClient();
   const localCache = loadUserSyllabus(fallbackKey);
 
@@ -348,7 +333,7 @@ async function fetchStatsData(uid: string, fallbackKey: string): Promise<Subject
   }));
 }
 
-export default function StatisticsPage() {
+export default function DashboardPage() {
   const router = useRouter();
   const pathname = usePathname();
 
@@ -356,10 +341,10 @@ export default function StatisticsPage() {
   const [userId, setUserId] = useState<string | null>(null);
   const [storageKey, setStorageKey] = useState<string | null>(null);
   const [subjects, setSubjects] = useState<Subject[]>([]);
+  const [achievementsStore, setAchievementsStore] = useState<AchievementsStore>(
+    createEmptyAchievementsStore
+  );
   const [mobileOpen, setMobileOpen] = useState(false);
-
-  const [selectedSubjectId, setSelectedSubjectId] = useState<string>("all");
-  const [sortMode, setSortMode] = useState<SortMode>("percent_desc");
   const [dbError, setDbError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -375,23 +360,25 @@ export default function StatisticsPage() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [mobileOpen]);
 
-  const syncStats = useCallback(
+  const syncData = useCallback(
     async (uid: string | null, key: string, isCancelled?: () => boolean) => {
       const cached = loadUserSyllabus(key);
+      const loadedTests = loadAchievementsStore(key);
       if (!isCancelled?.()) {
         setSubjects(cached);
+        setAchievementsStore(loadedTests);
         setDbError(null);
       }
       if (!uid) return;
 
       try {
-        const remote = await fetchStatsData(uid, key);
+        const remote = await fetchUserSyllabus(uid, key);
         if (isCancelled?.()) return;
         setSubjects(remote);
         saveUserSyllabus(key, remote);
       } catch (err) {
         if (!isCancelled?.()) {
-          setDbError(err instanceof Error ? err.message : "Failed to load statistics.");
+          setDbError(err instanceof Error ? err.message : "Failed to sync syllabus.");
         }
       }
     },
@@ -412,13 +399,13 @@ export default function StatisticsPage() {
       setEmail(user.email ?? null);
       setUserId(user.id);
       setStorageKey(key);
-      void syncStats(user.id, key, () => cancelled);
+      void syncData(user.id, key, () => cancelled);
     });
 
     return () => {
       cancelled = true;
     };
-  }, [router, syncStats]);
+  }, [router, syncData]);
 
   useEffect(() => {
     if (!storageKey) return;
@@ -426,7 +413,7 @@ export default function StatisticsPage() {
 
     const onVisible = () => {
       if (document.visibilityState === "visible") {
-        void syncStats(userId, storageKey, () => cancelled);
+        void syncData(userId, storageKey, () => cancelled);
       }
     };
 
@@ -437,12 +424,48 @@ export default function StatisticsPage() {
       window.removeEventListener("focus", onVisible);
       document.removeEventListener("visibilitychange", onVisible);
     };
-  }, [userId, storageKey, syncStats]);
+  }, [userId, storageKey, syncData]);
 
   const summary = useMemo(() => calculateSyllabusSummary(subjects), [subjects]);
 
+  const chapterTestAvg = useMemo(
+    () => calcAverageAccuracy(achievementsStore.chapterTests),
+    [achievementsStore.chapterTests]
+  );
+
+  const generalTestAvg = useMemo(
+    () => calcAverageAccuracy(achievementsStore.generalTests),
+    [achievementsStore.generalTests]
+  );
+
+  const chapterTestAccuracyMap = useMemo(() => {
+    const map = new Map<string, { avg: number; count: number }>();
+    const grouped = new Map<string, { earned: number; total: number; count: number }>();
+
+    for (const test of achievementsStore.chapterTests) {
+      const key =
+        test.chapterId ||
+        `${test.subjectName.toLowerCase()}::${(test.chapterTitle ?? "").toLowerCase()}`;
+      if (!key) continue;
+      const prev = grouped.get(key) ?? { earned: 0, total: 0, count: 0 };
+      grouped.set(key, {
+        earned: prev.earned + Math.max(0, test.score),
+        total: prev.total + Math.max(1, test.total),
+        count: prev.count + 1,
+      });
+    }
+
+    for (const [key, val] of grouped.entries()) {
+      map.set(key, {
+        avg: Math.min(100, Math.round((val.earned / val.total) * 100)),
+        count: val.count,
+      });
+    }
+    return map;
+  }, [achievementsStore.chapterTests]);
+
   const subjectStats = useMemo<SubjectStat[]>(() => {
-    const base = subjects.map((subj) => {
+    return subjects.map((subj) => {
       let totalTopics = 0;
       let coveredTopics = 0;
 
@@ -480,27 +503,12 @@ export default function StatisticsPage() {
         chapters,
       };
     });
+  }, [subjects]);
 
-    return [...base].sort((a, b) => {
-      if (sortMode === "remaining_desc") {
-        return b.remainingTopics - a.remainingTopics || a.name.localeCompare(b.name);
-      }
-      if (sortMode === "name_asc") {
-        return a.name.localeCompare(b.name);
-      }
-      return b.percent - a.percent || b.coveredTopics - a.coveredTopics;
-    });
-  }, [subjects, sortMode]);
-
-  const focusedSubject = useMemo(() => {
-    if (selectedSubjectId === "all") return null;
-    return subjectStats.find((s) => s.id === selectedSubjectId) ?? null;
-  }, [subjectStats, selectedSubjectId]);
-
-  const visibleChapters = useMemo<ChapterStat[]>(() => {
-    const targetSubjects = focusedSubject ? [focusedSubject] : subjectStats;
-    return targetSubjects.flatMap((s) => s.chapters);
-  }, [focusedSubject, subjectStats]);
+  const allChapters = useMemo<ChapterStat[]>(
+    () => subjectStats.flatMap((s) => s.chapters),
+    [subjectStats]
+  );
 
   const sidebarContent = useMemo(
     () => (
@@ -640,30 +648,20 @@ export default function StatisticsPage() {
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <select
-                value={sortMode}
-                onChange={(e) => setSortMode(e.target.value as SortMode)}
-                aria-label="Sort subject statistics"
-                className="rounded-md border border-[#DCD8CE] bg-[#F7F5EF] px-3 py-2 text-[13px] font-medium text-[#111815] focus:border-[#486851] focus:outline-none"
+              <Link
+                href="/dashboard/achievements"
+                className="inline-flex items-center justify-center gap-2 rounded-md border border-[#E6E3DB] bg-[#F7F5EF] px-4 py-2 text-[13.5px] font-medium text-[#111815] transition-colors duration-150 hover:bg-[#ECE8DE]"
               >
-                <option value="percent_desc">Sort: Highest %</option>
-                <option value="remaining_desc">Sort: Most Remaining</option>
-                <option value="name_asc">Sort: Name (A–Z)</option>
-              </select>
-
-              <select
-                value={selectedSubjectId}
-                onChange={(e) => setSelectedSubjectId(e.target.value)}
-                aria-label="Filter statistics by subject"
-                className="rounded-md border border-[#DCD8CE] bg-[#F7F5EF] px-3 py-2 text-[13px] font-medium text-[#111815] focus:border-[#486851] focus:outline-none"
+                <NavIcon name="achievements" />
+                <span>Achievements & Tests</span>
+              </Link>
+              <Link
+                href="/dashboard/subjects"
+                className="inline-flex items-center justify-center gap-2 rounded-md bg-[#486851] px-4 py-2 text-[13.5px] font-medium text-[#FAF9F6] transition-colors duration-150 hover:bg-[#3B5642]"
               >
-                <option value="all">All subjects ({subjectStats.length})</option>
-                {subjectStats.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.name} ({s.chaptersCount} ch)
-                  </option>
-                ))}
-              </select>
+                <NavIcon name="subjects" />
+                <span>Manage Subjects</span>
+              </Link>
             </div>
           </div>
 
@@ -676,74 +674,82 @@ export default function StatisticsPage() {
             </div>
           )}
 
-          {/* Overall Ring & Counters */}
+          {/* Always-Shown Statistics Ring & Counters */}
           <section className="grid grid-cols-1 gap-5 rounded-xl border border-[#E6E3DB] bg-[#F7F5EF] p-5 sm:p-6 lg:grid-cols-12 lg:items-center">
             <div className="flex flex-col items-center justify-center gap-2 rounded-lg border border-[#E6E3DB] bg-[#FAF9F6] p-5 lg:col-span-4">
               <ProgressCircle
                 percent={summary.completionPercent}
-                size={128}
-                strokeWidth={10}
+                size={120}
+                strokeWidth={9.5}
                 label={`${summary.completionPercent}%`}
                 sublabel="Covered"
               />
               <p className="mt-1 text-[13px] font-medium text-[#111815]">
-                Completion Rate
+                Overall Statistics
               </p>
               <p className="text-[12px] tabular-nums text-[#6E6D68]">
                 {summary.completedTopics} of {summary.totalTopics} topics
               </p>
             </div>
 
-            <div className="grid grid-cols-2 gap-4 lg:col-span-8">
-              <div className="flex items-center justify-between rounded-lg border border-[#E6E3DB] bg-[#FAF9F6] p-4">
-                <div>
-                  <p className="text-[11.5px] text-[#6E6D68]">Subjects</p>
-                  <p className="mt-1 text-[22px] font-semibold tabular-nums text-[#111815]">
-                    {summary.subjectsCount}
-                  </p>
-                </div>
-                <NavIcon name="subjects" />
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:col-span-8">
+              <div className="rounded-lg border border-[#E6E3DB] bg-[#FAF9F6] p-4">
+                <p className="text-[11.5px] text-[#6E6D68]">Subjects</p>
+                <p className="mt-1 text-[22px] font-semibold tabular-nums text-[#111815]">
+                  {summary.subjectsCount}
+                </p>
               </div>
 
-              <div className="flex items-center justify-between rounded-lg border border-[#E6E3DB] bg-[#FAF9F6] p-4">
-                <div>
-                  <p className="text-[11.5px] text-[#6E6D68]">Chapters</p>
-                  <p className="mt-1 text-[22px] font-semibold tabular-nums text-[#111815]">
-                    {summary.chaptersCount}
-                  </p>
-                </div>
-                <ChapterBadgeIcon />
+              <div className="rounded-lg border border-[#E6E3DB] bg-[#FAF9F6] p-4">
+                <p className="text-[11.5px] text-[#6E6D68]">Chapters</p>
+                <p className="mt-1 text-[22px] font-semibold tabular-nums text-[#111815]">
+                  {summary.chaptersCount}
+                </p>
               </div>
 
-              <div className="flex items-center justify-between rounded-lg border border-[#E6E3DB] bg-[#FAF9F6] p-4">
-                <div>
-                  <p className="text-[11.5px] text-[#6E6D68]">Covered Topics</p>
-                  <p className="mt-1 text-[22px] font-semibold tabular-nums text-[#486851]">
-                    {summary.completedTopics}
-                  </p>
-                </div>
-                <NavIcon name="covered" />
+              <div className="rounded-lg border border-[#E6E3DB] bg-[#FAF9F6] p-4">
+                <p className="text-[11.5px] text-[#6E6D68]">Covered Topics</p>
+                <p className="mt-1 text-[22px] font-semibold tabular-nums text-[#486851]">
+                  {summary.completedTopics}
+                </p>
               </div>
 
-              <div className="flex items-center justify-between rounded-lg border border-[#E6E3DB] bg-[#FAF9F6] p-4">
-                <div>
-                  <p className="text-[11.5px] text-[#6E6D68]">Remaining Topics</p>
-                  <p className="mt-1 text-[22px] font-semibold tabular-nums text-[#111815]">
-                    {summary.remainingTopics}
-                  </p>
-                </div>
-                <NavIcon name="overview" />
+              <div className="rounded-lg border border-[#E6E3DB] bg-[#FAF9F6] p-4">
+                <p className="text-[11.5px] text-[#6E6D68]">Remaining Topics</p>
+                <p className="mt-1 text-[22px] font-semibold tabular-nums text-[#111815]">
+                  {summary.remainingTopics}
+                </p>
+              </div>
+
+              <div className="rounded-lg border border-[#E6E3DB] bg-[#FAF9F6] p-4">
+                <p className="text-[11.5px] text-[#6E6D68]">Chapter Tests Avg</p>
+                <p className="mt-1 text-[22px] font-semibold tabular-nums text-[#486851]">
+                  {chapterTestAvg}%
+                </p>
+                <p className="mt-0.5 text-[11px] tabular-nums text-[#6E6D68]">
+                  {achievementsStore.chapterTests.length} logged
+                </p>
+              </div>
+
+              <div className="rounded-lg border border-[#E6E3DB] bg-[#FAF9F6] p-4">
+                <p className="text-[11.5px] text-[#6E6D68]">General Tests Avg</p>
+                <p className="mt-1 text-[22px] font-semibold tabular-nums text-[#486851]">
+                  {generalTestAvg}%
+                </p>
+                <p className="mt-0.5 text-[11px] tabular-nums text-[#6E6D68]">
+                  {achievementsStore.generalTests.length} logged
+                </p>
               </div>
             </div>
           </section>
 
-          {/* Subject Workload Graph */}
+          {/* Always-Shown Subject Workload Graph */}
           <section className="rounded-xl border border-[#E6E3DB] bg-[#F7F5EF] p-5 sm:p-6">
             <div className="flex items-center justify-between border-b border-[#E6E3DB] pb-3.5">
               <div className="flex items-center gap-2">
                 <NavIcon name="statistics" />
                 <h2 className="text-[15px] font-semibold text-[#111815]">
-                  Subject Workload Graph
+                  Subject Statistics
                 </h2>
               </div>
               <span className="text-[12.5px] font-medium tabular-nums text-[#486851]">
@@ -751,127 +757,81 @@ export default function StatisticsPage() {
               </span>
             </div>
 
-            <SubjectWorkloadGraph
-              items={subjectStats}
-              selectedId={selectedSubjectId}
-              onSelect={setSelectedSubjectId}
-            />
+            <SubjectWorkloadGraph items={subjectStats} />
           </section>
 
-          {/* Subject Completion Circles */}
+          {/* Always-Shown Chapters Progress */}
           <section className="rounded-xl border border-[#E6E3DB] bg-[#F7F5EF] p-5 sm:p-6">
             <div className="flex items-center justify-between border-b border-[#E6E3DB] pb-3.5">
               <div className="flex items-center gap-2">
                 <NavIcon name="subjects" />
                 <h2 className="text-[15px] font-semibold text-[#111815]">
-                  Subject Completion Circles
+                  Chapters Progress ({allChapters.length})
                 </h2>
               </div>
-              <span className="text-[12px] text-[#6E6D68]">
-                Click card to filter chapters
+              <span className="text-[12px] tabular-nums text-[#6E6D68]">
+                {summary.chaptersCount} total
               </span>
             </div>
 
-            {subjectStats.length === 0 ? (
-              <p className="py-8 text-center text-[13.5px] text-[#6E6D68]">
-                No subject statistics available yet.
-              </p>
-            ) : (
-              <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                {subjectStats.map((subj) => {
-                  const isFocused = selectedSubjectId === subj.id;
-                  return (
-                    <button
-                      key={subj.id}
-                      type="button"
-                      onClick={() => setSelectedSubjectId(isFocused ? "all" : subj.id)}
-                      className={`flex items-center gap-4 rounded-xl border bg-[#FAF9F6] p-4 text-left transition-colors duration-150 ${
-                        isFocused
-                          ? "border-[#486851]"
-                          : "border-[#E6E3DB] hover:border-[#486851]/60"
-                      }`}
-                    >
-                      <ProgressCircle
-                        percent={subj.percent}
-                        size={76}
-                        strokeWidth={7}
-                        label={`${subj.percent}%`}
-                      />
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate text-[14.5px] font-semibold text-[#111815]">
-                          {subj.name}
-                        </p>
-                        <p className="mt-0.5 text-[12px] tabular-nums text-[#6E6D68]">
-                          {subj.chaptersCount} {subj.chaptersCount === 1 ? "chapter" : "chapters"} ·{" "}
-                          {subj.coveredTopics}/{subj.totalTopics} topics
-                        </p>
-                      </div>
-                    </button>
-                  );
-                })}
+            {allChapters.length === 0 ? (
+              <div className="mt-4 rounded-lg border border-dashed border-[#DCD8CE] bg-[#FAF9F6] px-5 py-8 text-center">
+                <p className="text-[13.5px] font-medium text-[#111815]">
+                  No chapters added yet
+                </p>
+                <p className="mt-1 text-[12.5px] text-[#6E6D68]">
+                  Add subjects and chapters in{" "}
+                  <Link href="/dashboard/subjects" className="font-medium text-[#486851] underline underline-offset-4">
+                    Subjects
+                  </Link>
+                  .
+                </p>
               </div>
-            )}
-          </section>
-
-          {/* Chapter Statistics */}
-          <section className="rounded-xl border border-[#E6E3DB] bg-[#F7F5EF] p-5 sm:p-6">
-            <div className="flex items-center justify-between border-b border-[#E6E3DB] pb-3.5">
-              <div className="flex items-center gap-2.5">
-                <ChapterBadgeIcon />
-                <h2 className="text-[15px] font-semibold text-[#111815]">
-                  {focusedSubject
-                    ? `${focusedSubject.name} — Chapter Statistics (${visibleChapters.length})`
-                    : `Chapter Statistics (${visibleChapters.length})`}
-                </h2>
-              </div>
-              {focusedSubject && (
-                <button
-                  type="button"
-                  onClick={() => setSelectedSubjectId("all")}
-                  className="text-[12.5px] font-medium text-[#486851] hover:underline"
-                >
-                  All subjects
-                </button>
-              )}
-            </div>
-
-            {visibleChapters.length === 0 ? (
-              <p className="py-8 text-center text-[13.5px] text-[#6E6D68]">
-                No chapter statistics available for this selection.
-              </p>
             ) : (
               <ul className="mt-4 divide-y divide-[#E6E3DB] rounded-lg border border-[#E6E3DB] bg-[#FAF9F6]">
-                {visibleChapters.map((chap) => (
-                  <li
-                    key={chap.id}
-                    className="flex flex-col justify-between gap-2.5 px-4 py-3.5 sm:flex-row sm:items-center"
-                  >
-                    <div className="flex min-w-0 items-center gap-3">
-                      <ChapterBadgeIcon />
-                      <div className="min-w-0">
-                        <p className="truncate text-[14px] font-medium text-[#111815]">
-                          {chap.title}
-                        </p>
-                        <p className="text-[12px] tabular-nums text-[#6E6D68]">
-                          {chap.subjectName} · {chap.coveredTopics}/{chap.totalTopics} covered ·{" "}
-                          {chap.remainingTopics} remaining
-                        </p>
-                      </div>
-                    </div>
+                {allChapters.map((chap) => {
+                  const byId = chapterTestAccuracyMap.get(chap.id);
+                  const byName = chapterTestAccuracyMap.get(
+                    `${chap.subjectName.toLowerCase()}::${chap.title.toLowerCase()}`
+                  );
+                  const testStat = byId ?? byName;
 
-                    <div className="flex items-center gap-3 sm:w-44">
-                      <div className="h-2 flex-1 overflow-hidden rounded-full bg-[#E6E3DB]">
-                        <div
-                          className="h-full rounded-full bg-[#486851] transition-all duration-300"
-                          style={{ width: `${chap.percent}%` }}
-                        />
+                  return (
+                    <li
+                      key={chap.id}
+                      className="flex flex-col justify-between gap-2.5 px-4 py-3.5 sm:flex-row sm:items-center"
+                    >
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <p className="truncate text-[14px] font-medium text-[#111815]">
+                            {chap.title}
+                          </p>
+                          {testStat && (
+                            <span className="rounded-md bg-[#EBF1EC] px-2 py-0.5 text-[11px] font-medium tabular-nums text-[#486851]">
+                              Test: {testStat.avg}% ({testStat.count})
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-[12px] tabular-nums text-[#6E6D68]">
+                          {chap.subjectName} · {chap.coveredTopics}/{chap.totalTopics} topics covered ·{" "}
+                          {chap.remainingTopics} left
+                        </p>
                       </div>
-                      <span className="w-10 text-right text-[13px] font-semibold tabular-nums text-[#486851]">
-                        {chap.percent}%
-                      </span>
-                    </div>
-                  </li>
-                ))}
+
+                      <div className="flex items-center gap-3 sm:w-44">
+                        <div className="h-2 flex-1 overflow-hidden rounded-full bg-[#E6E3DB]">
+                          <div
+                            className="h-full rounded-full bg-[#486851] transition-all duration-300"
+                            style={{ width: `${chap.percent}%` }}
+                          />
+                        </div>
+                        <span className="w-10 text-right text-[13px] font-semibold tabular-nums text-[#486851]">
+                          {chap.percent}%
+                        </span>
+                      </div>
+                    </li>
+                  );
+                })}
               </ul>
             )}
           </section>

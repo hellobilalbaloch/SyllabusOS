@@ -17,7 +17,7 @@ import {
 type NavItem = {
   label: string;
   href: string;
-  icon: "overview" | "subjects" | "covered" | "statistics";
+  icon: "overview" | "subjects" | "covered" | "statistics" | "achievements";
 };
 
 type ChapterStat = {
@@ -47,6 +47,7 @@ const NAV_ITEMS: NavItem[] = [
   { label: "Subjects", href: "/dashboard/subjects", icon: "subjects" },
   { label: "Covered", href: "/dashboard/covered", icon: "covered" },
   { label: "Statistics", href: "/dashboard/statistics", icon: "statistics" },
+  { label: "Achievements", href: "/dashboard/achievements", icon: "achievements" },
 ];
 
 function NavIcon({ name }: { name: NavItem["icon"] }) {
@@ -79,6 +80,14 @@ function NavIcon({ name }: { name: NavItem["icon"] }) {
           <path d="M4 16V10" />
           <path d="M10 16V4" />
           <path d="M16 16v-8" />
+        </svg>
+      );
+    case "achievements":
+      return (
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 shrink-0" aria-hidden="true">
+          <path d="M12.5 3.5H7.5v4.8a2.5 2.5 0 0 0 5 0V3.5Z" />
+          <path d="M7.5 5H5.5a1.5 1.5 0 0 0 0 3h2M12.5 5h2a1.5 1.5 0 0 1 0 3h-2" />
+          <path d="M10 10.8v3.7M7.2 16.5h5.6" />
         </svg>
       );
   }

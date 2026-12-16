@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createClient } from "@/app/lib/supabase/client";
@@ -20,14 +20,12 @@ type NavItem = {
   icon: "overview" | "subjects" | "covered" | "statistics";
 };
 
-type CoveredTopicRow = {
-  id: string;
+type CoveredTopicEntry = {
   subjectId: string;
   subjectName: string;
   chapterId: string;
   chapterTitle: string;
-  title: string;
-  updatedAt?: string;
+  topic: Topic;
 };
 
 const NAV_ITEMS: NavItem[] = [
@@ -37,18 +35,24 @@ const NAV_ITEMS: NavItem[] = [
   { label: "Statistics", href: "/dashboard/statistics", icon: "statistics" },
 ];
 
-function NavIcon({ name }: { name: NavItem["icon"] }) {
+function NavIcon({
+  name,
+  className = "h-4 w-4 shrink-0",
+}: {
+  name: NavItem["icon"];
+  className?: string;
+}) {
   switch (name) {
     case "overview":
       return (
-        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 shrink-0" aria-hidden="true">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
           <circle cx="10" cy="10" r="7" />
-          <path d="M10 6v4l2.5 2" />
+          <path d="M10 6.5v3.8l2.4 1.7" />
         </svg>
       );
     case "subjects":
       return (
-        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 shrink-0" aria-hidden="true">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
           <path d="M4.5 4A1.5 1.5 0 0 1 6 2.5h9.5v15H6A1.5 1.5 0 0 1 4.5 16V4Z" />
           <path d="M4.5 14.5H15.5" />
           <path d="M7.5 6.5h5" />
@@ -56,20 +60,38 @@ function NavIcon({ name }: { name: NavItem["icon"] }) {
       );
     case "covered":
       return (
-        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 shrink-0" aria-hidden="true">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
           <path d="M17 10a7 7 0 1 1-2.05-4.95" />
           <path d="m7.5 10 2 2 4.5-4.5" />
         </svg>
       );
     case "statistics":
       return (
-        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 shrink-0" aria-hidden="true">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
           <path d="M4 16V10" />
           <path d="M10 16V4" />
           <path d="M16 16v-8" />
         </svg>
       );
   }
+}
+
+function BrandMarkIcon() {
+  return (
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 shrink-0 text-[#FAF9F6]" aria-hidden="true">
+      <path d="M4 5.5 10 3l6 2.5v9L10 17l-6-2.5v-9Z" />
+      <path d="M10 3v14M4 5.5l6 2.5 6-2.5" />
+    </svg>
+  );
+}
+
+function UserBadgeIcon() {
+  return (
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5 shrink-0 text-[#7A7870]" aria-hidden="true">
+      <circle cx="10" cy="6.8" r="2.8" />
+      <path d="M4.8 16.2a5.5 5.5 0 0 1 10.4 0" />
+    </svg>
+  );
 }
 
 function MenuIcon({ open }: { open: boolean }) {
@@ -86,7 +108,7 @@ function MenuIcon({ open }: { open: boolean }) {
 
 function SignOutIcon() {
   return (
-    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 shrink-0" aria-hidden="true">
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 shrink-0" aria-hidden="true">
       <path d="M12.5 3.5H6.5A1.5 1.5 0 0 0 5 5v10a1.5 1.5 0 0 0 1.5 1.5h6" />
       <path d="M10.5 10H17" />
       <path d="M14.5 7.5 17 10l-2.5 2.5" />
@@ -94,15 +116,48 @@ function SignOutIcon() {
   );
 }
 
-function CheckBadgeIcon() {
+function SearchIcon() {
   return (
-    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5 shrink-0 text-[#486851]" aria-hidden="true">
-      <path d="m3 8.5 3.2 3.2L13 4.8" />
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 shrink-0 text-[#8D8B83]" aria-hidden="true">
+      <circle cx="9" cy="9" r="5.5" />
+      <path d="m13.2 13.2 3.3 3.3" />
     </svg>
   );
 }
 
-async function fetchCoveredSubjects(uid: string, fallbackKey: string): Promise<Subject[]> {
+function ClearIcon() {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" className="h-3.5 w-3.5 shrink-0" aria-hidden="true">
+      <path d="M4.5 4.5l7 7M11.5 4.5l-7 7" />
+    </svg>
+  );
+}
+
+function CheckIcon() {
+  return (
+    <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="h-3 w-3 shrink-0" aria-hidden="true">
+      <path d="m2.5 7.2 3 3 6-6.2" />
+    </svg>
+  );
+}
+
+function ArrowRightIcon() {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5 shrink-0" aria-hidden="true">
+      <path d="M3.5 8h9M9 4.5 12.5 8 9 11.5" />
+    </svg>
+  );
+}
+
+function SyncSpinnerIcon() {
+  return (
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" className="h-3.5 w-3.5 shrink-0 animate-spin text-[#3E5C46]" aria-hidden="true">
+      <path d="M10 3a7 7 0 1 1-6.3 4" />
+    </svg>
+  );
+}
+
+async function fetchSubjectsFromDb(uid: string, fallbackKey: string): Promise<Subject[]> {
   const supabase = createClient();
   const localCache = loadUserSyllabus(fallbackKey);
 
@@ -180,6 +235,7 @@ async function fetchCoveredSubjects(uid: string, fallbackKey: string): Promise<S
 export default function CoveredPage() {
   const router = useRouter();
   const pathname = usePathname();
+  const mainScrollRef = useRef<HTMLElement | null>(null);
 
   const [email, setEmail] = useState<string | null>(null);
   const [userId, setUserId] = useState<string | null>(null);
@@ -187,10 +243,9 @@ export default function CoveredPage() {
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  const [selectedSubjectId, setSelectedSubjectId] = useState<string>("all");
+  const [subjectFilter, setSubjectFilter] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
-  const [dbError, setDbError] = useState<string | null>(null);
-  const [isUpdating, setIsUpdating] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
     setMobileOpen(false);
@@ -205,24 +260,21 @@ export default function CoveredPage() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [mobileOpen]);
 
-  const syncCovered = useCallback(
+  const hydrateFromRemote = useCallback(
     async (uid: string | null, key: string, isCancelled?: () => boolean) => {
       const cached = loadUserSyllabus(key);
       if (!isCancelled?.()) {
         setSubjects(cached);
-        setDbError(null);
       }
       if (!uid) return;
 
       try {
-        const remote = await fetchCoveredSubjects(uid, key);
+        const remote = await fetchSubjectsFromDb(uid, key);
         if (isCancelled?.()) return;
         setSubjects(remote);
         saveUserSyllabus(key, remote);
-      } catch (err) {
-        if (!isCancelled?.()) {
-          setDbError(err instanceof Error ? err.message : "Failed to load covered topics.");
-        }
+      } catch {
+        // Keep local cache on network error
       }
     },
     []
@@ -242,20 +294,22 @@ export default function CoveredPage() {
       setEmail(user.email ?? null);
       setUserId(user.id);
       setStorageKey(key);
-      void syncCovered(user.id, key, () => cancelled);
+      void hydrateFromRemote(user.id, key, () => cancelled);
     });
 
     return () => {
       cancelled = true;
     };
-  }, [router, syncCovered]);
+  }, [router, hydrateFromRemote]);
 
-  const handleMarkUncovered = async (
+  const handleToggleUncover = async (
     subjectId: string,
     chapterId: string,
     topicId: string
   ) => {
     const updatedAt = new Date().toISOString();
+    let nextCompleted = false;
+
     const next = subjects.map((s) => {
       if (s.id !== subjectId) return s;
       return {
@@ -264,9 +318,11 @@ export default function CoveredPage() {
           if (c.id !== chapterId) return c;
           return {
             ...c,
-            topics: c.topics.map((t) =>
-              t.id === topicId ? { ...t, completed: false, updatedAt } : t
-            ),
+            topics: c.topics.map((t) => {
+              if (t.id !== topicId) return t;
+              nextCompleted = !t.completed;
+              return { ...t, completed: nextCompleted, updatedAt };
+            }),
           };
         }),
       };
@@ -276,92 +332,93 @@ export default function CoveredPage() {
     if (storageKey) {
       saveUserSyllabus(storageKey, next);
     }
-    if (!userId) return;
 
-    setIsUpdating(true);
-    setDbError(null);
+    if (!userId) return;
+    setIsSaving(true);
     try {
       const supabase = createClient();
-      const { error } = await supabase
+      await supabase
         .from("topics")
-        .update({ completed: false, updated_at: updatedAt })
+        .update({ completed: nextCompleted, updated_at: updatedAt })
         .eq("id", topicId)
         .eq("user_id", userId);
-      if (error) throw new Error(error.message);
-    } catch (err) {
-      setDbError(err instanceof Error ? err.message : "Failed to update topic status.");
     } finally {
-      setIsUpdating(false);
+      setIsSaving(false);
     }
   };
 
   const summary = useMemo(() => calculateSyllabusSummary(subjects), [subjects]);
 
-  const coveredTopics = useMemo<CoveredTopicRow[]>(() => {
-    const rows: CoveredTopicRow[] = [];
+  const allCoveredEntries = useMemo<CoveredTopicEntry[]>(() => {
+    const list: CoveredTopicEntry[] = [];
     for (const subj of subjects) {
-      for (const chap of subj.chapters) {
-        for (const top of chap.topics) {
-          if (top.completed) {
-            rows.push({
-              id: top.id,
+      for (const ch of subj.chapters) {
+        for (const t of ch.topics) {
+          if (t.completed) {
+            list.push({
               subjectId: subj.id,
               subjectName: subj.name,
-              chapterId: chap.id,
-              chapterTitle: chap.title,
-              title: top.title,
-              updatedAt: top.updatedAt,
+              chapterId: ch.id,
+              chapterTitle: ch.title,
+              topic: t,
             });
           }
         }
       }
     }
-    return rows;
+    list.sort((a, b) => {
+      const aTime = a.topic.updatedAt ? new Date(a.topic.updatedAt).getTime() : 0;
+      const bTime = b.topic.updatedAt ? new Date(b.topic.updatedAt).getTime() : 0;
+      return bTime - aTime;
+    });
+    return list;
   }, [subjects]);
 
-  const filteredTopics = useMemo(() => {
+  const filteredCovered = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return coveredTopics.filter((row) => {
-      if (selectedSubjectId !== "all" && row.subjectId !== selectedSubjectId) {
-        return false;
-      }
+    return allCoveredEntries.filter((entry) => {
+      if (subjectFilter !== "all" && entry.subjectId !== subjectFilter) return false;
       if (!q) return true;
       return (
-        row.title.toLowerCase().includes(q) ||
-        row.chapterTitle.toLowerCase().includes(q) ||
-        row.subjectName.toLowerCase().includes(q)
+        entry.topic.title.toLowerCase().includes(q) ||
+        entry.chapterTitle.toLowerCase().includes(q) ||
+        entry.subjectName.toLowerCase().includes(q)
       );
     });
-  }, [coveredTopics, selectedSubjectId, searchQuery]);
+  }, [allCoveredEntries, subjectFilter, searchQuery]);
 
   const sidebarContent = useMemo(
     () => (
-      <div className="flex h-full flex-col justify-between bg-[#F7F5EF] px-4 py-5 sm:px-5 sm:py-6">
-        <div className="min-w-0 space-y-6">
-          <div className="flex items-center justify-between px-1">
+      <div className="flex h-full flex-col justify-between overflow-y-auto overscroll-y-contain scroll-smooth bg-[#F1EFE9] px-4 py-6">
+        <div className="min-w-0 space-y-7">
+          <div className="flex items-center justify-between px-1.5">
             <Link
               href="/dashboard"
-              className="truncate text-[18px] font-semibold tracking-[-0.02em] text-[#111815]"
+              className="flex items-center gap-2.5 truncate text-[17px] font-semibold tracking-[-0.025em] text-[#141715]"
             >
-              SyllabusOS
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#3E5C46]">
+                <BrandMarkIcon />
+              </span>
+              <span className="truncate">SyllabusOS</span>
             </Link>
             <button
               type="button"
               onClick={() => setMobileOpen(false)}
               aria-label="Close navigation menu"
-              className="rounded-md p-1.5 text-[#525754] transition-colors duration-150 hover:bg-[#EAE6DC] hover:text-[#111815] md:hidden"
+              className="rounded-lg p-1.5 text-[#5C615E] transition-colors duration-150 hover:bg-[#E5E1D7] hover:text-[#141715] md:hidden"
             >
               <MenuIcon open={true} />
             </button>
           </div>
 
-          <div className="min-w-0 rounded-lg border border-[#E6E3DB] bg-[#FAF9F6] px-3.5 py-2.5">
-            <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-[#6E6D68]">
-              Logged in as
-            </p>
+          <div className="min-w-0 border-b border-[#E3DFD5] px-2 pb-5">
+            <div className="flex items-center gap-1.5 text-[11px] font-medium tracking-[0.04em] text-[#7A7870]">
+              <UserBadgeIcon />
+              <span>Account</span>
+            </div>
             <p
               title={email ?? undefined}
-              className="mt-0.5 truncate text-[13px] font-medium text-[#111815]"
+              className="mt-1 truncate text-[13px] font-medium text-[#141715]"
             >
               {email ?? "Active session"}
             </p>
@@ -374,10 +431,10 @@ export default function CoveredPage() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`flex items-center gap-2.5 rounded-md px-3.5 py-2 text-[14px] font-medium transition-colors duration-150 ${
+                  className={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13.5px] font-medium transition-colors duration-150 ${
                     isActive
-                      ? "bg-[#486851] text-[#FAF9F6]"
-                      : "text-[#1A1A1A] hover:bg-[#ECE8DE]"
+                      ? "bg-[#3E5C46] text-[#FAF9F6]"
+                      : "text-[#2C2F2D] hover:bg-[#E6E2D8]"
                   }`}
                 >
                   <NavIcon name={item.icon} />
@@ -388,11 +445,11 @@ export default function CoveredPage() {
           </nav>
         </div>
 
-        <div className="mt-8 border-t border-[#E6E3DB] pt-4">
+        <div className="border-t border-[#E3DFD5] pt-4">
           <form action={logout}>
             <button
               type="submit"
-              className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-[#C43E32] px-3.5 py-2 text-[14px] font-medium text-[#FAF9F6] transition-colors duration-150 hover:bg-[#A83227]"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-[#E3C7C3] bg-[#FFFFFF] px-3 py-2 text-[13px] font-medium text-[#B5372C] transition-colors duration-150 hover:bg-[#FDF2F1]"
             >
               <SignOutIcon />
               <span>Sign out</span>
@@ -406,30 +463,38 @@ export default function CoveredPage() {
 
   return (
     <div
-      className="min-h-screen w-full overflow-x-hidden bg-[#FAF9F6] text-[#1A1A1A] antialiased md:flex"
+      className="min-h-screen w-full overflow-x-hidden bg-[#F8F6F1] text-[#141715] antialiased md:flex"
       style={{
         fontFamily:
           '"Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
       }}
     >
-      <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-[#E6E3DB] bg-[#FAF9F6]/95 px-4 backdrop-blur md:hidden">
-        <Link href="/dashboard" className="text-[16px] font-semibold tracking-[-0.02em] text-[#111815]">
-          SyllabusOS
+      {/* Mobile Header */}
+      <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-[#E6E2D8] bg-[#F8F6F1]/90 px-4 backdrop-blur-md md:hidden">
+        <Link
+          href="/dashboard"
+          className="flex items-center gap-2 text-[16px] font-semibold tracking-[-0.02em] text-[#141715]"
+        >
+          <span className="flex h-6 w-6 items-center justify-center rounded-md bg-[#3E5C46]">
+            <BrandMarkIcon />
+          </span>
+          <span>SyllabusOS</span>
         </Link>
         <button
           type="button"
           onClick={() => setMobileOpen(true)}
           aria-label="Open navigation menu"
           aria-expanded={mobileOpen}
-          className="inline-flex items-center gap-2 rounded-md border border-[#E6E3DB] bg-[#F7F5EF] px-3 py-1.5 text-[13px] font-medium text-[#111815] transition-colors duration-150 hover:bg-[#ECE8DE]"
+          className="inline-flex items-center gap-2 rounded-lg border border-[#E0DCD2] bg-[#F1EFE9] px-3 py-1.5 text-[13px] font-medium text-[#141715] transition-colors duration-150 hover:bg-[#E6E2D8]"
         >
           <MenuIcon open={false} />
           <span>Menu</span>
         </button>
       </header>
 
+      {/* Mobile Drawer */}
       <div
-        className={`fixed inset-0 z-40 flex transition-opacity duration-300 ease-out md:hidden ${
+        className={`fixed inset-0 z-40 flex transition-opacity duration-200 ease-out md:hidden ${
           mobileOpen ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"
         }`}
         role="dialog"
@@ -437,11 +502,11 @@ export default function CoveredPage() {
         aria-hidden={!mobileOpen}
       >
         <div
-          className="fixed inset-0 bg-[#111815]/30 backdrop-blur-[1px] transition-opacity duration-300 ease-out"
+          className="fixed inset-0 bg-[#141715]/25 backdrop-blur-[1px] transition-opacity duration-200"
           onClick={() => setMobileOpen(false)}
         />
         <aside
-          className={`relative z-10 h-full w-[82vw] max-w-xs border-r border-[#E6E3DB] bg-[#F7F5EF] shadow-xl will-change-transform transition-transform duration-300 ease-out ${
+          className={`relative z-10 h-full w-[82vw] max-w-xs border-r border-[#E3DFD5] bg-[#F1EFE9] will-change-transform transition-transform duration-200 ease-out ${
             mobileOpen ? "translate-x-0" : "-translate-x-full"
           }`}
         >
@@ -449,39 +514,86 @@ export default function CoveredPage() {
         </aside>
       </div>
 
-      <aside className="hidden w-64 shrink-0 border-r border-[#E6E3DB] bg-[#F7F5EF] md:sticky md:top-0 md:block md:h-screen lg:w-72">
+      {/* Desktop Sidebar */}
+      <aside className="hidden w-60 shrink-0 border-r border-[#E6E2D8] bg-[#F1EFE9] md:sticky md:top-0 md:block md:h-screen">
         {sidebarContent}
       </aside>
 
-      <main className="min-w-0 flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-10 lg:py-10">
-        <div className="mx-auto max-w-6xl space-y-6">
-          <div className="flex flex-col justify-between gap-4 border-b border-[#E6E3DB] pb-5 sm:flex-row sm:items-end">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#E6E3DB] bg-[#F7F5EF] text-[#486851]">
-                <NavIcon name="covered" />
+      {/* Main Content */}
+      <main
+        ref={mainScrollRef}
+        className="min-w-0 flex-1 overflow-y-auto overscroll-y-contain scroll-smooth px-5 py-7 sm:px-8 sm:py-9 lg:px-12 lg:py-10 md:h-screen"
+      >
+        <div className="mx-auto max-w-5xl space-y-7 pb-8">
+          {/* Header */}
+          <div className="flex flex-col justify-between gap-4 border-b border-[#E6E2D8] pb-6 sm:flex-row sm:items-end">
+            <div className="flex items-start gap-3.5">
+              <div className="mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#E0DCD2] bg-[#FFFFFF] text-[#3E5C46]">
+                <NavIcon name="covered" className="h-5 w-5" />
               </div>
               <div>
-                <h1 className="text-[22px] font-semibold tracking-[-0.02em] text-[#111815] sm:text-[24px]">
+                <p className="text-[12px] font-medium text-[#3E5C46]">Completion Log</p>
+                <h1 className="mt-0.5 text-[26px] font-semibold tracking-[-0.03em] text-[#141715]">
                   Covered
                 </h1>
-                <p className="text-[13px] tabular-nums text-[#525754]">
-                  {summary.completedTopics} of {summary.totalTopics} topics completed (
+                <p className="mt-0.5 text-[13px] tabular-nums text-[#7A7870]">
+                  {summary.completedTopics} of {summary.totalTopics} topics covered (
                   {summary.completionPercent}%)
                 </p>
               </div>
             </div>
 
             <div className="flex flex-wrap items-center gap-2.5">
-              {isUpdating && (
-                <span className="text-[12px] font-medium text-[#486851]">Saving...</span>
+              {isSaving && (
+                <span className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[#3E5C46]">
+                  <SyncSpinnerIcon />
+                  <span>Saving…</span>
+                </span>
               )}
-              <select
-                value={selectedSubjectId}
-                onChange={(e) => setSelectedSubjectId(e.target.value)}
-                aria-label="Filter covered topics by subject"
-                className="rounded-md border border-[#DCD8CE] bg-[#F7F5EF] px-3 py-2 text-[13px] font-medium text-[#111815] focus:border-[#486851] focus:outline-none"
+              <Link
+                href="/dashboard/subjects"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#3E5C46] px-4 py-2 text-[13px] font-medium text-[#FAF9F6] transition-colors hover:bg-[#324B39]"
               >
-                <option value="all">All subjects ({coveredTopics.length})</option>
+                <span>Manage Subjects</span>
+                <ArrowRightIcon />
+              </Link>
+            </div>
+          </div>
+
+          {/* Search & Subject Filter */}
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
+            <div className="relative flex items-center sm:col-span-8">
+              <span className="pointer-events-none absolute left-3.5">
+                <SearchIcon />
+              </span>
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search covered topics, chapters, or subjects…"
+                aria-label="Search covered topics"
+                className="w-full rounded-xl border border-[#E0DCD2] bg-[#FFFFFF] py-2 pl-10 pr-9 text-[13.5px] text-[#141715] placeholder:text-[#9A9890] transition-colors focus:border-[#3E5C46] focus:outline-none"
+              />
+              {searchQuery.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery("")}
+                  aria-label="Clear search"
+                  className="absolute right-2.5 rounded-md p-1 text-[#8D8B83] transition-colors hover:bg-[#F4F2EC] hover:text-[#141715]"
+                >
+                  <ClearIcon />
+                </button>
+              )}
+            </div>
+
+            <div className="sm:col-span-4">
+              <select
+                value={subjectFilter}
+                onChange={(e) => setSubjectFilter(e.target.value)}
+                aria-label="Filter covered topics by subject"
+                className="w-full rounded-xl border border-[#E0DCD2] bg-[#FFFFFF] px-3.5 py-2 text-[13.5px] font-medium text-[#141715] focus:border-[#3E5C46] focus:outline-none"
+              >
+                <option value="all">All subjects ({allCoveredEntries.length})</option>
                 {subjects.map((s) => (
                   <option key={s.id} value={s.id}>
                     {s.name}
@@ -491,78 +603,73 @@ export default function CoveredPage() {
             </div>
           </div>
 
-          {dbError && (
-            <div
-              role="alert"
-              className="rounded-xl border border-[#E2B4AE] bg-[#FDF3F2] px-4 py-3 text-[13px] text-[#A83227]"
-            >
-              {dbError}
-            </div>
-          )}
-
-          {/* Filter & Covered List */}
-          <section className="rounded-xl border border-[#E6E3DB] bg-[#F7F5EF] p-5 sm:p-6">
-            <div className="flex flex-col justify-between gap-3 border-b border-[#E6E3DB] pb-4 sm:flex-row sm:items-center">
-              <h2 className="text-[15px] font-semibold text-[#111815]">
-                Completed Topics ({filteredTopics.length})
+          {/* Covered Topics List */}
+          <section className="overflow-hidden rounded-2xl border border-[#E6E2D8] bg-[#FFFFFF]">
+            <div className="flex items-center justify-between border-b border-[#EFECE4] px-6 py-4">
+              <h2 className="text-[15px] font-semibold tracking-[-0.015em] text-[#141715]">
+                Completed Topics
               </h2>
-
-              <input
-                type="search"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search covered topics or chapters..."
-                aria-label="Search covered topics or chapters"
-                className="w-full rounded-md border border-[#DCD8CE] bg-[#FAF9F6] px-3.5 py-1.5 text-[13px] text-[#111815] placeholder:text-[#8E8C84] focus:border-[#486851] focus:outline-none sm:w-72"
-              />
+              <span className="text-[12px] tabular-nums text-[#7A7870]">
+                Showing {filteredCovered.length}
+              </span>
             </div>
 
-            {filteredTopics.length === 0 ? (
-              <div className="mt-4 rounded-lg border border-dashed border-[#DCD8CE] bg-[#FAF9F6] px-5 py-8 text-center">
-                <p className="text-[13.5px] font-medium text-[#111815]">
-                  {coveredTopics.length === 0
-                    ? "No topics marked as covered yet"
-                    : "No covered topics match your current filter"}
-                </p>
-                <p className="mt-1 text-[12.5px] text-[#6E6D68]">
-                  Mark topics complete inside{" "}
-                  <Link href="/dashboard/subjects" className="font-medium text-[#486851] underline underline-offset-4">
-                    Subjects
-                  </Link>
-                  .
-                </p>
+            {filteredCovered.length === 0 ? (
+              <div className="px-6 py-12 text-center text-[13px] text-[#7A7870]">
+                {allCoveredEntries.length === 0 ? (
+                  <>
+                    No topics marked covered yet. Check off topics in{" "}
+                    <Link href="/dashboard/overview" className="font-medium text-[#3E5C46] underline">
+                      Overview
+                    </Link>{" "}
+                    or{" "}
+                    <Link href="/dashboard/subjects" className="font-medium text-[#3E5C46] underline">
+                      Subjects
+                    </Link>
+                    .
+                  </>
+                ) : (
+                  "No covered topics match your current filter."
+                )}
               </div>
             ) : (
-              <ul className="mt-4 divide-y divide-[#E6E3DB] rounded-lg border border-[#E6E3DB] bg-[#FAF9F6]">
-                {filteredTopics.map((item) => (
-                  <li
-                    key={item.id}
-                    className="flex flex-col justify-between gap-2.5 px-4 py-3.5 sm:flex-row sm:items-center"
+              <div className="divide-y divide-[#EFECE4]">
+                {filteredCovered.map((entry) => (
+                  <div
+                    key={entry.topic.id}
+                    className="flex items-center justify-between gap-4 px-6 py-3.5 transition-colors hover:bg-[#FCFBFA]"
                   >
-                    <div className="flex min-w-0 items-center gap-2.5">
-                      <CheckBadgeIcon />
-                      <div className="min-w-0">
-                        <p className="truncate text-[14px] font-medium text-[#111815]">
-                          {item.title}
-                        </p>
-                        <p className="truncate text-[12px] text-[#6E6D68]">
-                          {item.subjectName} · {item.chapterTitle}
-                        </p>
-                      </div>
-                    </div>
-
                     <button
                       type="button"
                       onClick={() =>
-                        handleMarkUncovered(item.subjectId, item.chapterId, item.id)
+                        void handleToggleUncover(
+                          entry.subjectId,
+                          entry.chapterId,
+                          entry.topic.id
+                        )
                       }
-                      className="inline-flex shrink-0 items-center justify-center rounded-md border border-[#DCD8CE] bg-[#F7F5EF] px-3 py-1.5 text-[12px] font-medium text-[#1A1A1A] transition-colors duration-150 hover:bg-[#ECE8DE]"
+                      title="Click to unmark as covered"
+                      className="flex min-w-0 flex-1 items-start gap-3 text-left"
                     >
-                      Mark uncovered
+                      <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-[5px] border border-[#3E5C46] bg-[#3E5C46] text-[#FAF9F6]">
+                        <CheckIcon />
+                      </span>
+                      <div className="min-w-0">
+                        <p className="text-[13.5px] font-medium text-[#141715]">
+                          {entry.topic.title}
+                        </p>
+                        <p className="mt-0.5 truncate text-[11.5px] text-[#7A7870]">
+                          {entry.subjectName} · {entry.chapterTitle}
+                        </p>
+                      </div>
                     </button>
-                  </li>
+
+                    <span className="shrink-0 rounded-full bg-[#F2F7F3] px-3 py-1 text-[11.5px] font-medium text-[#3E5C46]">
+                      {entry.subjectName}
+                    </span>
+                  </div>
                 ))}
-              </ul>
+              </div>
             )}
           </section>
         </div>
