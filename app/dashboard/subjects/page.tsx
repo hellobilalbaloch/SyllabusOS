@@ -17,7 +17,7 @@ import {
 type NavItem = {
   label: string;
   href: string;
-  icon: "overview" | "subjects" | "covered" | "statistics";
+  icon: "overview" | "subjects" | "covered" | "statistics" | "achievements";
 };
 
 const NAV_ITEMS: NavItem[] = [
@@ -25,111 +25,21 @@ const NAV_ITEMS: NavItem[] = [
   { label: "Subjects", href: "/dashboard/subjects", icon: "subjects" },
   { label: "Covered", href: "/dashboard/covered", icon: "covered" },
   { label: "Statistics", href: "/dashboard/statistics", icon: "statistics" },
+  { label: "Achievements", href: "/dashboard/achievements", icon: "achievements" },
 ];
 
-function prefersReducedMotion(): boolean {
-  if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
-    return false;
-  }
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
-
-function easeOutCubic(t: number): number {
-  return 1 - Math.pow(1 - t, 3);
-}
-
-function scrollSmoothly(
-  target: HTMLElement | null,
-  options?: {
-    container?: HTMLElement | null;
-    top?: number;
-    offset?: number;
-    duration?: number;
-  }
-): void {
-  if (typeof window === "undefined") return;
-
-  const offset = options?.offset ?? 16;
-  const duration = options?.duration ?? 320;
-  const reduced = prefersReducedMotion();
-
-  if (options?.container) {
-    const container = options.container;
-    const maxScroll = Math.max(0, container.scrollHeight - container.clientHeight);
-    const goal =
-      typeof options.top === "number"
-        ? Math.max(0, Math.min(maxScroll, options.top))
-        : target
-        ? Math.max(
-            0,
-            Math.min(
-              maxScroll,
-              target.getBoundingClientRect().top -
-                container.getBoundingClientRect().top +
-                container.scrollTop -
-                offset
-            )
-          )
-        : 0;
-
-    if (reduced || duration <= 0) {
-      container.scrollTop = goal;
-      return;
-    }
-
-    const start = container.scrollTop;
-    const delta = goal - start;
-    if (Math.abs(delta) < 1) return;
-
-    const startTime = performance.now();
-    const step = (now: number) => {
-      const elapsed = now - startTime;
-      const progress = Math.min(1, elapsed / duration);
-      container.scrollTop = start + delta * easeOutCubic(progress);
-      if (progress < 1) {
-        window.requestAnimationFrame(step);
-      }
-    };
-    window.requestAnimationFrame(step);
-    return;
-  }
-
-  if (typeof options?.top === "number") {
-    window.scrollTo({
-      top: Math.max(0, options.top),
-      behavior: reduced ? "auto" : "smooth",
-    });
-    return;
-  }
-
-  if (target) {
-    const rect = target.getBoundingClientRect();
-    const absoluteTop = window.scrollY + rect.top - offset;
-    window.scrollTo({
-      top: Math.max(0, absoluteTop),
-      behavior: reduced ? "auto" : "smooth",
-    });
-  }
-}
-
-function NavIcon({
-  name,
-  className = "h-4 w-4 shrink-0",
-}: {
-  name: NavItem["icon"];
-  className?: string;
-}) {
+function NavIcon({ name }: { name: NavItem["icon"] }) {
   switch (name) {
     case "overview":
       return (
-        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 shrink-0" aria-hidden="true">
           <circle cx="10" cy="10" r="7" />
-          <path d="M10 6.5v3.8l2.4 1.7" />
+          <path d="M10 6v4l2.5 2" />
         </svg>
       );
     case "subjects":
       return (
-        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 shrink-0" aria-hidden="true">
           <path d="M4.5 4A1.5 1.5 0 0 1 6 2.5h9.5v15H6A1.5 1.5 0 0 1 4.5 16V4Z" />
           <path d="M4.5 14.5H15.5" />
           <path d="M7.5 6.5h5" />
@@ -137,38 +47,28 @@ function NavIcon({
       );
     case "covered":
       return (
-        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 shrink-0" aria-hidden="true">
           <path d="M17 10a7 7 0 1 1-2.05-4.95" />
           <path d="m7.5 10 2 2 4.5-4.5" />
         </svg>
       );
     case "statistics":
       return (
-        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 shrink-0" aria-hidden="true">
           <path d="M4 16V10" />
           <path d="M10 16V4" />
           <path d="M16 16v-8" />
         </svg>
       );
+    case "achievements":
+      return (
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 shrink-0" aria-hidden="true">
+          <path d="M12.5 3.5H7.5v4.8a2.5 2.5 0 0 0 5 0V3.5Z" />
+          <path d="M7.5 5H5.5a1.5 1.5 0 0 0 0 3h2M12.5 5h2a1.5 1.5 0 0 1 0 3h-2" />
+          <path d="M10 10.8v3.7M7.2 16.5h5.6" />
+        </svg>
+      );
   }
-}
-
-function BrandMarkIcon() {
-  return (
-    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 shrink-0 text-[#FAF9F6]" aria-hidden="true">
-      <path d="M4 5.5 10 3l6 2.5v9L10 17l-6-2.5v-9Z" />
-      <path d="M10 3v14M4 5.5l6 2.5 6-2.5" />
-    </svg>
-  );
-}
-
-function UserBadgeIcon() {
-  return (
-    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5 shrink-0 text-[#7A7870]" aria-hidden="true">
-      <circle cx="10" cy="6.8" r="2.8" />
-      <path d="M4.8 16.2a5.5 5.5 0 0 1 10.4 0" />
-    </svg>
-  );
 }
 
 function MenuIcon({ open }: { open: boolean }) {
@@ -185,35 +85,10 @@ function MenuIcon({ open }: { open: boolean }) {
 
 function SignOutIcon() {
   return (
-    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 shrink-0" aria-hidden="true">
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 shrink-0" aria-hidden="true">
       <path d="M12.5 3.5H6.5A1.5 1.5 0 0 0 5 5v10a1.5 1.5 0 0 0 1.5 1.5h6" />
       <path d="M10.5 10H17" />
       <path d="M14.5 7.5 17 10l-2.5 2.5" />
-    </svg>
-  );
-}
-
-function SearchIcon() {
-  return (
-    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 shrink-0 text-[#8D8B83]" aria-hidden="true">
-      <circle cx="9" cy="9" r="5.5" />
-      <path d="m13.2 13.2 3.3 3.3" />
-    </svg>
-  );
-}
-
-function ClearIcon() {
-  return (
-    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" className="h-3.5 w-3.5 shrink-0" aria-hidden="true">
-      <path d="M4.5 4.5l7 7M11.5 4.5l-7 7" />
-    </svg>
-  );
-}
-
-function PlusIcon() {
-  return (
-    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" className="h-3.5 w-3.5 shrink-0" aria-hidden="true">
-      <path d="M10 4v12M4 10h12" />
     </svg>
   );
 }
@@ -236,88 +111,24 @@ function CheckIcon() {
 
 function ChevronIcon({ expanded }: { expanded: boolean }) {
   return (
-    <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[#E6E2D8] bg-[#F8F6F1] text-[#3E5C46] transition-colors duration-150 group-hover:border-[#3E5C46]/40 group-hover:bg-[#F2F6F3]">
-      <svg
-        viewBox="0 0 20 20"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.85"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        className={`h-3.5 w-3.5 transition-transform duration-300 ease-out ${
-          expanded ? "-rotate-90" : "rotate-0"
-        }`}
-        aria-hidden="true"
-      >
-        <path d="m12.5 5-5 5 5 5" />
-      </svg>
-    </span>
-  );
-}
-
-function ChapterIcon({ className = "h-4 w-4 shrink-0 text-[#3E5C46]" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
-      <path d="M5 3.5h7.5L16 7v9.5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-12a1 1 0 0 1 1-1Z" />
-      <path d="M12 3.5V7h3.5M7.5 10.5h5M7.5 13.5h3.5" />
+    <svg
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={`h-4 w-4 shrink-0 transition-transform duration-150 ${
+        expanded ? "rotate-90" : ""
+      }`}
+      aria-hidden="true"
+    >
+      <path d="m6 3.5 4.5 4.5L6 12.5" />
     </svg>
   );
 }
 
-function FolderPlusIcon() {
-  return (
-    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 shrink-0 text-[#8D8B83]" aria-hidden="true">
-      <path d="M3.5 5.5A1.5 1.5 0 0 1 5 4h3.2l1.6 1.5H15A1.5 1.5 0 0 1 16.5 7v7.5A1.5 1.5 0 0 1 15 16H5a1.5 1.5 0 0 1-1.5-1.5v-9Z" />
-      <path d="M10 8.5v4M8 10.5h4" />
-    </svg>
-  );
-}
-
-function TopicAddIcon() {
-  return (
-    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5 shrink-0 text-[#8D8B83]" aria-hidden="true">
-      <circle cx="10" cy="10" r="6.5" />
-      <path d="M10 7.2v5.6M7.2 10h5.6" />
-    </svg>
-  );
-}
-
-function LayersIcon() {
-  return (
-    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5 shrink-0 text-[#7A7870]" aria-hidden="true">
-      <path d="m10 3.5 6.5 3.5L10 10.5 3.5 7 10 3.5Z" />
-      <path d="m3.5 10.5 6.5 3.5 6.5-3.5" />
-      <path d="m3.5 14 6.5 3.5 6.5-3.5" />
-    </svg>
-  );
-}
-
-function SyncSpinnerIcon() {
-  return (
-    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" className="h-3.5 w-3.5 shrink-0 animate-spin text-[#3E5C46]" aria-hidden="true">
-      <path d="M10 3a7 7 0 1 1-6.3 4" />
-    </svg>
-  );
-}
-
-function AlertIcon() {
-  return (
-    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 shrink-0 text-[#A83227]" aria-hidden="true">
-      <circle cx="10" cy="10" r="7" />
-      <path d="M10 6.8v3.7M10 13.3h.01" />
-    </svg>
-  );
-}
-
-function ArrowRightIcon() {
-  return (
-    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5 shrink-0" aria-hidden="true">
-      <path d="M3.5 8h9M9 4.5 12.5 8 9 11.5" />
-    </svg>
-  );
-}
-
-function createId() {
+function makeUuid(): string {
   if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
     return crypto.randomUUID();
   }
@@ -407,31 +218,19 @@ export default function SubjectsPage() {
   const router = useRouter();
   const pathname = usePathname();
   const mainScrollRef = useRef<HTMLElement | null>(null);
-  const subjectRefs = useRef<Record<string, HTMLElement | null>>({});
-  const chapterRefs = useRef<Record<string, HTMLDivElement | null>>({});
-  const topicListRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
   const [email, setEmail] = useState<string | null>(null);
   const [userId, setUserId] = useState<string | null>(null);
   const [storageKey, setStorageKey] = useState<string | null>(null);
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [mobileOpen, setMobileOpen] = useState(false);
-
-  const [newSubjectName, setNewSubjectName] = useState("");
-  const [chapterInputs, setChapterInputs] = useState<Record<string, string>>({});
-  const [topicInputs, setTopicInputs] = useState<Record<string, string>>({});
-  const [expandedSubjects, setExpandedSubjects] = useState<Record<string, boolean>>({});
-  const [expandedChapters, setExpandedChapters] = useState<Record<string, boolean>>({});
-  const [initializedFocus, setInitializedFocus] = useState(false);
-  const [searchQuery, setSearchQuery] = useState("");
   const [dbError, setDbError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
 
-  useEffect(() => {
-    if (typeof document !== "undefined") {
-      document.documentElement.style.scrollBehavior = prefersReducedMotion() ? "auto" : "smooth";
-    }
-  }, []);
+  const [newSubjectName, setNewSubjectName] = useState("");
+  const [expandedSubjects, setExpandedSubjects] = useState<Record<string, boolean>>({});
+  const [chapterDrafts, setChapterDrafts] = useState<Record<string, string>>({});
+  const [topicDrafts, setTopicDrafts] = useState<Record<string, string>>({});
 
   useEffect(() => {
     setMobileOpen(false);
@@ -446,83 +245,18 @@ export default function SubjectsPage() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [mobileOpen]);
 
-  useEffect(() => {
-    if (!initializedFocus && subjects.length > 0) {
-      setExpandedSubjects({ [subjects[0].id]: true });
-      setInitializedFocus(true);
-    }
-  }, [subjects, initializedFocus]);
-
-  const scrollTargetIntoView = useCallback((el: HTMLElement | null) => {
-    if (!el) return;
-    const mainEl = mainScrollRef.current ?? null;
-    window.requestAnimationFrame(() => {
-      if (mainEl && mainEl.scrollHeight > mainEl.clientHeight) {
-        scrollSmoothly(el, { container: mainEl, offset: 16, duration: 320 });
-      } else {
-        scrollSmoothly(el, { offset: 16, duration: 320 });
-      }
-    });
-  }, []);
-
-  const handleToggleSubject = useCallback(
-    (subjectId: string) => {
-      const currentlyExpanded = expandedSubjects[subjectId] ?? false;
-      const nextExpanded = !currentlyExpanded;
-      setExpandedSubjects((prev) => ({ ...prev, [subjectId]: nextExpanded }));
-      if (nextExpanded) {
-        scrollTargetIntoView(subjectRefs.current[subjectId] ?? null);
-      }
-    },
-    [expandedSubjects, scrollTargetIntoView]
-  );
-
-  const handleToggleChapter = useCallback(
-    (chapterId: string) => {
-      const currentlyExpanded = expandedChapters[chapterId] ?? false;
-      const nextExpanded = !currentlyExpanded;
-      setExpandedChapters((prev) => ({ ...prev, [chapterId]: nextExpanded }));
-      if (nextExpanded) {
-        const chapterEl = chapterRefs.current[chapterId] ?? null;
-        const listEl = topicListRefs.current[chapterId] ?? null;
-        window.requestAnimationFrame(() => {
-          if (listEl) {
-            scrollSmoothly(null, { container: listEl, top: 0, duration: 260 });
-          }
-          if (chapterEl) {
-            scrollTargetIntoView(chapterEl);
-          }
-        });
-      }
-    },
-    [expandedChapters, scrollTargetIntoView]
-  );
-
-  const handleSetAllSubjectsExpanded = useCallback(
-    (expandAll: boolean) => {
-      const next: Record<string, boolean> = {};
-      for (const s of subjects) {
-        next[s.id] = expandAll;
-      }
-      setExpandedSubjects(next);
-      const mainEl = mainScrollRef.current ?? null;
-      window.requestAnimationFrame(() => {
-        if (mainEl && mainEl.scrollHeight > mainEl.clientHeight) {
-          scrollSmoothly(null, { container: mainEl, top: 0, duration: 320 });
-        } else {
-          scrollSmoothly(null, { top: 0, duration: 320 });
-        }
-      });
-    },
-    [subjects]
-  );
-
   const hydrateFromRemote = useCallback(
     async (uid: string | null, key: string, isCancelled?: () => boolean) => {
       const cached = loadUserSyllabus(key);
       if (!isCancelled?.()) {
         setSubjects(cached);
-        setDbError(null);
+        setExpandedSubjects((prev) => {
+          const next = { ...prev };
+          for (const s of cached) {
+            if (next[s.id] === undefined) next[s.id] = true;
+          }
+          return next;
+        });
       }
       if (!uid) return;
 
@@ -531,6 +265,13 @@ export default function SubjectsPage() {
         if (isCancelled?.()) return;
         setSubjects(remote);
         saveUserSyllabus(key, remote);
+        setExpandedSubjects((prev) => {
+          const next = { ...prev };
+          for (const s of remote) {
+            if (next[s.id] === undefined) next[s.id] = true;
+          }
+          return next;
+        });
       } catch (err) {
         if (!isCancelled?.()) {
           setDbError(err instanceof Error ? err.message : "Failed to load subjects.");
@@ -562,96 +303,94 @@ export default function SubjectsPage() {
     };
   }, [router, hydrateFromRemote]);
 
-  const commitSubjects = useCallback(
-    async (next: Subject[], persistAction?: () => Promise<void>) => {
+  const persistLocal = useCallback(
+    (next: Subject[]) => {
       setSubjects(next);
       if (storageKey) {
         saveUserSyllabus(storageKey, next);
       }
-      if (!userId || !persistAction) return;
-
-      setIsSaving(true);
-      setDbError(null);
-      try {
-        await persistAction();
-      } catch (err) {
-        setDbError(err instanceof Error ? err.message : "Failed to save changes.");
-      } finally {
-        setIsSaving(false);
-      }
     },
-    [storageKey, userId]
+    [storageKey]
   );
 
   const handleAddSubject = async (e: React.FormEvent) => {
     e.preventDefault();
-    const trimmed = newSubjectName.trim();
-    if (!trimmed) return;
+    const name = newSubjectName.trim();
+    if (!name) return;
 
-    const id = createId();
-    const created: Subject = { id, name: trimmed, chapters: [] };
+    const id = makeUuid();
+    const created: Subject = { id, name, chapters: [] };
     const next = [...subjects, created];
-
-    setNewSubjectName("");
+    persistLocal(next);
     setExpandedSubjects((prev) => ({ ...prev, [id]: true }));
+    setNewSubjectName("");
+    setDbError(null);
 
-    await commitSubjects(next, async () => {
+    if (!userId) return;
+    setIsSaving(true);
+    try {
       const supabase = createClient();
-      const { error } = await supabase.from("subjects").insert({
-        id,
-        user_id: userId,
-        name: trimmed,
-      });
-      if (error) throw new Error(error.message);
-    });
+      const { error } = await supabase
+        .from("subjects")
+        .insert({ id, user_id: userId, name });
+      if (error) setDbError(error.message);
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const handleDeleteSubject = async (subjectId: string) => {
     const next = subjects.filter((s) => s.id !== subjectId);
-    await commitSubjects(next, async () => {
+    persistLocal(next);
+    setDbError(null);
+
+    if (!userId) return;
+    setIsSaving(true);
+    try {
       const supabase = createClient();
       const { error } = await supabase
         .from("subjects")
         .delete()
         .eq("id", subjectId)
         .eq("user_id", userId);
-      if (error) throw new Error(error.message);
-    });
+      if (error) setDbError(error.message);
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const handleAddChapter = async (e: React.FormEvent, subjectId: string) => {
     e.preventDefault();
-    const title = (chapterInputs[subjectId] ?? "").trim();
+    const title = (chapterDrafts[subjectId] ?? "").trim();
     if (!title) return;
 
     const targetSubject = subjects.find((s) => s.id === subjectId);
     const position = targetSubject ? targetSubject.chapters.length : 0;
-    const chapterId = createId();
+    const chapterId = makeUuid();
+    const newChapter: Chapter = { id: chapterId, title, topics: [] };
 
     const next = subjects.map((s) =>
-      s.id === subjectId
-        ? {
-            ...s,
-            chapters: [...s.chapters, { id: chapterId, title, topics: [] }],
-          }
-        : s
+      s.id === subjectId ? { ...s, chapters: [...s.chapters, newChapter] } : s
     );
+    persistLocal(next);
+    setChapterDrafts((prev) => ({ ...prev, [subjectId]: "" }));
+    setDbError(null);
 
-    setChapterInputs((prev) => ({ ...prev, [subjectId]: "" }));
-    setExpandedSubjects((prev) => ({ ...prev, [subjectId]: true }));
-    setExpandedChapters((prev) => ({ ...prev, [chapterId]: true }));
-
-    await commitSubjects(next, async () => {
+    if (!userId) return;
+    setIsSaving(true);
+    try {
       const supabase = createClient();
       const { error } = await supabase.from("chapters").insert({
         id: chapterId,
-        subject_id: subjectId,
         user_id: userId,
+        subject_id: subjectId,
         title,
         position,
       });
-      if (error) throw new Error(error.message);
-    });
+      if (error) setDbError(error.message);
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const handleDeleteChapter = async (subjectId: string, chapterId: string) => {
@@ -660,16 +399,22 @@ export default function SubjectsPage() {
         ? { ...s, chapters: s.chapters.filter((c) => c.id !== chapterId) }
         : s
     );
+    persistLocal(next);
+    setDbError(null);
 
-    await commitSubjects(next, async () => {
+    if (!userId) return;
+    setIsSaving(true);
+    try {
       const supabase = createClient();
       const { error } = await supabase
         .from("chapters")
         .delete()
         .eq("id", chapterId)
         .eq("user_id", userId);
-      if (error) throw new Error(error.message);
-    });
+      if (error) setDbError(error.message);
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const handleAddTopic = async (
@@ -678,12 +423,17 @@ export default function SubjectsPage() {
     chapterId: string
   ) => {
     e.preventDefault();
-    const title = (topicInputs[chapterId] ?? "").trim();
+    const title = (topicDrafts[chapterId] ?? "").trim();
     if (!title) return;
 
-    const topicId = createId();
+    const topicId = makeUuid();
     const updatedAt = new Date().toISOString();
-    const newTopic: Topic = { id: topicId, title, completed: false, updatedAt };
+    const newTopic: Topic = {
+      id: topicId,
+      title,
+      completed: false,
+      updatedAt,
+    };
 
     const next = subjects.map((s) =>
       s.id === subjectId
@@ -695,22 +445,26 @@ export default function SubjectsPage() {
           }
         : s
     );
+    persistLocal(next);
+    setTopicDrafts((prev) => ({ ...prev, [chapterId]: "" }));
+    setDbError(null);
 
-    setTopicInputs((prev) => ({ ...prev, [chapterId]: "" }));
-    setExpandedChapters((prev) => ({ ...prev, [chapterId]: true }));
-
-    await commitSubjects(next, async () => {
+    if (!userId) return;
+    setIsSaving(true);
+    try {
       const supabase = createClient();
       const { error } = await supabase.from("topics").insert({
         id: topicId,
-        chapter_id: chapterId,
         user_id: userId,
+        chapter_id: chapterId,
         title,
         completed: false,
         updated_at: updatedAt,
       });
-      if (error) throw new Error(error.message);
-    });
+      if (error) setDbError(error.message);
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const handleToggleTopic = async (
@@ -721,33 +475,41 @@ export default function SubjectsPage() {
     const updatedAt = new Date().toISOString();
     let nextCompleted = false;
 
-    const next = subjects.map((s) => {
-      if (s.id !== subjectId) return s;
-      return {
-        ...s,
-        chapters: s.chapters.map((c) => {
-          if (c.id !== chapterId) return c;
-          return {
-            ...c,
-            topics: c.topics.map((t) => {
-              if (t.id !== topicId) return t;
-              nextCompleted = !t.completed;
-              return { ...t, completed: nextCompleted, updatedAt };
-            }),
-          };
-        }),
-      };
-    });
+    const next = subjects.map((s) =>
+      s.id === subjectId
+        ? {
+            ...s,
+            chapters: s.chapters.map((c) =>
+              c.id === chapterId
+                ? {
+                    ...c,
+                    topics: c.topics.map((t) => {
+                      if (t.id !== topicId) return t;
+                      nextCompleted = !t.completed;
+                      return { ...t, completed: nextCompleted, updatedAt };
+                    }),
+                  }
+                : c
+            ),
+          }
+        : s
+    );
+    persistLocal(next);
+    setDbError(null);
 
-    await commitSubjects(next, async () => {
+    if (!userId) return;
+    setIsSaving(true);
+    try {
       const supabase = createClient();
       const { error } = await supabase
         .from("topics")
         .update({ completed: nextCompleted, updated_at: updatedAt })
         .eq("id", topicId)
         .eq("user_id", userId);
-      if (error) throw new Error(error.message);
-    });
+      if (error) setDbError(error.message);
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const handleDeleteTopic = async (
@@ -767,73 +529,54 @@ export default function SubjectsPage() {
           }
         : s
     );
+    persistLocal(next);
+    setDbError(null);
 
-    await commitSubjects(next, async () => {
+    if (!userId) return;
+    setIsSaving(true);
+    try {
       const supabase = createClient();
       const { error } = await supabase
         .from("topics")
         .delete()
         .eq("id", topicId)
         .eq("user_id", userId);
-      if (error) throw new Error(error.message);
-    });
+      if (error) setDbError(error.message);
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const summary = useMemo(() => calculateSyllabusSummary(subjects), [subjects]);
 
-  const trimmedQuery = searchQuery.trim().toLowerCase();
-  const isSearching = trimmedQuery.length > 0;
-
-  const filteredSubjects = useMemo(() => {
-    if (!trimmedQuery) return subjects;
-
-    return subjects.filter((subj) => {
-      if (subj.name.toLowerCase().includes(trimmedQuery)) return true;
-      return subj.chapters.some(
-        (ch) =>
-          ch.title.toLowerCase().includes(trimmedQuery) ||
-          ch.topics.some((t) => t.title.toLowerCase().includes(trimmedQuery))
-      );
-    });
-  }, [subjects, trimmedQuery]);
-
-  const anySubjectExpanded = useMemo(
-    () => filteredSubjects.some((s) => expandedSubjects[s.id] ?? false),
-    [filteredSubjects, expandedSubjects]
-  );
-
   const sidebarContent = useMemo(
     () => (
-      <div className="flex h-full flex-col justify-between overflow-y-auto overscroll-y-contain scroll-smooth bg-[#F1EFE9] px-4 py-6">
-        <div className="min-w-0 space-y-7">
-          <div className="flex items-center justify-between px-1.5">
+      <div className="flex h-full flex-col justify-between overflow-y-auto overscroll-y-contain touch-pan-y bg-[#F7F5EF] px-4 py-5 sm:px-5 sm:py-6">
+        <div className="min-w-0 space-y-6">
+          <div className="flex items-center justify-between px-1">
             <Link
               href="/dashboard"
-              className="flex items-center gap-2.5 truncate text-[17px] font-semibold tracking-[-0.025em] text-[#141715]"
+              className="truncate text-[18px] font-semibold tracking-[-0.02em] text-[#111815]"
             >
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#3E5C46]">
-                <BrandMarkIcon />
-              </span>
-              <span className="truncate">SyllabusOS</span>
+              SyllabusOS
             </Link>
             <button
               type="button"
               onClick={() => setMobileOpen(false)}
               aria-label="Close navigation menu"
-              className="rounded-lg p-1.5 text-[#5C615E] transition-colors duration-150 hover:bg-[#E5E1D7] hover:text-[#141715] md:hidden"
+              className="rounded-md p-1.5 text-[#525754] transition-colors duration-150 hover:bg-[#EAE6DC] hover:text-[#111815] md:hidden"
             >
               <MenuIcon open={true} />
             </button>
           </div>
 
-          <div className="min-w-0 border-b border-[#E3DFD5] px-2 pb-5">
-            <div className="flex items-center gap-1.5 text-[11px] font-medium tracking-[0.04em] text-[#7A7870]">
-              <UserBadgeIcon />
-              <span>Account</span>
-            </div>
+          <div className="min-w-0 rounded-lg border border-[#E6E3DB] bg-[#FAF9F6] px-3.5 py-2.5">
+            <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-[#6E6D68]">
+              Logged in as
+            </p>
             <p
               title={email ?? undefined}
-              className="mt-1 truncate text-[13px] font-medium text-[#141715]"
+              className="mt-0.5 truncate text-[13px] font-medium text-[#111815]"
             >
               {email ?? "Active session"}
             </p>
@@ -846,10 +589,10 @@ export default function SubjectsPage() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13.5px] font-medium transition-colors duration-150 ${
+                  className={`flex items-center gap-2.5 rounded-md px-3.5 py-2 text-[14px] font-medium transition-colors duration-150 ${
                     isActive
-                      ? "bg-[#3E5C46] text-[#FAF9F6]"
-                      : "text-[#2C2F2D] hover:bg-[#E6E2D8]"
+                      ? "bg-[#486851] text-[#FAF9F6]"
+                      : "text-[#1A1A1A] hover:bg-[#ECE8DE]"
                   }`}
                 >
                   <NavIcon name={item.icon} />
@@ -860,11 +603,11 @@ export default function SubjectsPage() {
           </nav>
         </div>
 
-        <div className="border-t border-[#E3DFD5] pt-4">
+        <div className="mt-8 border-t border-[#E6E3DB] pt-4">
           <form action={logout}>
             <button
               type="submit"
-              className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-[#E3C7C3] bg-[#FFFFFF] px-3 py-2 text-[13px] font-medium text-[#B5372C] transition-colors duration-150 hover:bg-[#FDF2F1]"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-[#C43E32] px-3.5 py-2 text-[14px] font-medium text-[#FAF9F6] transition-colors duration-150 hover:bg-[#A83227]"
             >
               <SignOutIcon />
               <span>Sign out</span>
@@ -878,29 +621,26 @@ export default function SubjectsPage() {
 
   return (
     <div
-      className="min-h-screen w-full overflow-x-hidden bg-[#F8F6F1] text-[#141715] antialiased md:flex"
+      className="min-h-dvh w-full bg-[#FAF9F6] text-[#1A1A1A] antialiased md:flex"
       style={{
         fontFamily:
           '"Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
       }}
     >
       {/* Mobile Header */}
-      <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-[#E6E2D8] bg-[#F8F6F1]/90 px-4 backdrop-blur-md md:hidden">
+      <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-[#E6E3DB] bg-[#FAF9F6]/95 px-4 backdrop-blur md:hidden">
         <Link
           href="/dashboard"
-          className="flex items-center gap-2 text-[16px] font-semibold tracking-[-0.02em] text-[#141715]"
+          className="text-[16px] font-semibold tracking-[-0.02em] text-[#111815]"
         >
-          <span className="flex h-6 w-6 items-center justify-center rounded-md bg-[#3E5C46]">
-            <BrandMarkIcon />
-          </span>
-          <span>SyllabusOS</span>
+          SyllabusOS
         </Link>
         <button
           type="button"
           onClick={() => setMobileOpen(true)}
           aria-label="Open navigation menu"
           aria-expanded={mobileOpen}
-          className="inline-flex items-center gap-2 rounded-lg border border-[#E0DCD2] bg-[#F1EFE9] px-3 py-1.5 text-[13px] font-medium text-[#141715] transition-colors duration-150 hover:bg-[#E6E2D8]"
+          className="inline-flex items-center gap-2 rounded-md border border-[#E6E3DB] bg-[#F7F5EF] px-3 py-1.5 text-[13px] font-medium text-[#111815] transition-colors duration-150 hover:bg-[#ECE8DE]"
         >
           <MenuIcon open={false} />
           <span>Menu</span>
@@ -909,7 +649,7 @@ export default function SubjectsPage() {
 
       {/* Mobile Drawer */}
       <div
-        className={`fixed inset-0 z-40 flex transition-opacity duration-200 ease-out md:hidden ${
+        className={`fixed inset-0 z-40 flex transition-opacity duration-300 ease-out md:hidden ${
           mobileOpen ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"
         }`}
         role="dialog"
@@ -917,11 +657,11 @@ export default function SubjectsPage() {
         aria-hidden={!mobileOpen}
       >
         <div
-          className="fixed inset-0 bg-[#141715]/25 backdrop-blur-[1px] transition-opacity duration-200"
+          className="fixed inset-0 bg-[#111815]/30 backdrop-blur-[1px] transition-opacity duration-300 ease-out"
           onClick={() => setMobileOpen(false)}
         />
         <aside
-          className={`relative z-10 h-full w-[82vw] max-w-xs border-r border-[#E3DFD5] bg-[#F1EFE9] will-change-transform transition-transform duration-200 ease-out ${
+          className={`relative z-10 h-full w-[82vw] max-w-xs border-r border-[#E6E3DB] bg-[#F7F5EF] shadow-xl will-change-transform transition-transform duration-300 ease-out ${
             mobileOpen ? "translate-x-0" : "-translate-x-full"
           }`}
         >
@@ -930,396 +670,284 @@ export default function SubjectsPage() {
       </div>
 
       {/* Desktop Sidebar */}
-      <aside className="hidden w-60 shrink-0 border-r border-[#E6E2D8] bg-[#F1EFE9] md:sticky md:top-0 md:block md:h-screen">
+      <aside className="hidden w-64 shrink-0 border-r border-[#E6E3DB] bg-[#F7F5EF] md:sticky md:top-0 md:block md:h-screen lg:w-72">
         {sidebarContent}
       </aside>
 
-      {/* Main Content */}
+      {/* Main Scrollable Content (bounded on both mobile and desktop) */}
       <main
         ref={mainScrollRef}
-        className="min-w-0 flex-1 overflow-y-auto overscroll-y-contain scroll-smooth px-5 py-7 sm:px-8 sm:py-9 lg:px-12 lg:py-10 md:h-screen"
+        className="min-w-0 flex-1 h-[calc(100dvh-3.5rem)] overflow-y-auto overscroll-y-contain scroll-smooth touch-pan-y px-4 py-6 sm:px-6 sm:py-8 lg:px-10 lg:py-10 md:h-screen"
       >
-        <div className="mx-auto max-w-5xl space-y-7 pb-8">
-          {/* Header */}
-          <div className="flex flex-col justify-between gap-4 border-b border-[#E6E2D8] pb-6 sm:flex-row sm:items-end">
-            <div className="flex items-start gap-3.5">
-              <div className="mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#E0DCD2] bg-[#FFFFFF] text-[#3E5C46]">
-                <NavIcon name="subjects" className="h-5 w-5" />
+        <div className="mx-auto max-w-6xl space-y-6 pb-12">
+          {/* Page Header */}
+          <div className="flex flex-col justify-between gap-4 border-b border-[#E6E3DB] pb-5 sm:flex-row sm:items-end">
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#E6E3DB] bg-[#F7F5EF] text-[#486851]">
+                <NavIcon name="subjects" />
               </div>
               <div>
-                <p className="text-[12px] font-medium text-[#3E5C46]">Curriculum Workspace</p>
-                <h1 className="mt-0.5 text-[26px] font-semibold tracking-[-0.03em] text-[#141715]">
+                <h1 className="text-[22px] font-semibold tracking-[-0.02em] text-[#111815] sm:text-[24px]">
                   Subjects
                 </h1>
-                <div className="mt-1.5 flex flex-wrap items-center gap-3 text-[12.5px] tabular-nums text-[#7A7870]">
-                  <span className="inline-flex items-center gap-1.5">
-                    <NavIcon name="subjects" className="h-3.5 w-3.5 text-[#7A7870]" />
-                    {summary.subjectsCount} subjects
-                  </span>
-                  <span>·</span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <LayersIcon />
-                    {summary.chaptersCount} chapters
-                  </span>
-                  <span>·</span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <NavIcon name="covered" className="h-3.5 w-3.5 text-[#3E5C46]" />
-                    {summary.completedTopics}/{summary.totalTopics} covered
-                  </span>
-                </div>
+                <p className="text-[13px] tabular-nums text-[#525754]">
+                  {summary.subjectsCount} subjects · {summary.chaptersCount} chapters ·{" "}
+                  {summary.completedTopics}/{summary.totalTopics} topics ({summary.completionPercent}%)
+                </p>
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2.5">
-              {isSaving && (
-                <span className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[#3E5C46]">
-                  <SyncSpinnerIcon />
-                  <span>Saving…</span>
-                </span>
-              )}
-              {filteredSubjects.length > 0 && !isSearching && (
-                <button
-                  type="button"
-                  onClick={() => handleSetAllSubjectsExpanded(!anySubjectExpanded)}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#E0DCD2] bg-[#FFFFFF] px-3 py-2 text-[12.5px] font-medium text-[#2C2F2D] transition-colors duration-150 hover:bg-[#F4F2EC]"
-                >
-                  <span>{anySubjectExpanded ? "Collapse all" : "Expand all"}</span>
-                </button>
-              )}
-              <Link
-                href="/dashboard/statistics"
-                className="inline-flex items-center gap-2 rounded-xl border border-[#E0DCD2] bg-[#FFFFFF] px-3.5 py-2 text-[13px] font-medium text-[#141715] transition-colors duration-150 hover:bg-[#F4F2EC]"
-              >
-                <NavIcon name="statistics" />
-                <span>Statistics</span>
-                <ArrowRightIcon />
-              </Link>
-            </div>
+            {isSaving && (
+              <span className="text-[12.5px] font-medium text-[#486851]">Saving changes…</span>
+            )}
           </div>
 
           {dbError && (
             <div
               role="alert"
-              className="flex items-center gap-2.5 rounded-xl border border-[#E6C3BF] bg-[#FDF3F2] px-4 py-3 text-[13px] text-[#A83227]"
+              className="rounded-xl border border-[#E2B4AE] bg-[#FDF3F2] px-4 py-3 text-[13px] text-[#A83227]"
             >
-              <AlertIcon />
-              <span>{dbError}</span>
+              {dbError}
             </div>
           )}
 
-          {/* Toolbar: Create Subject & Filter */}
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
-            <form onSubmit={handleAddSubject} className="flex gap-2 sm:col-span-7">
-              <div className="relative flex min-w-0 flex-1 items-center">
-                <span className="pointer-events-none absolute left-3.5">
-                  <NavIcon name="subjects" className="h-4 w-4 text-[#8D8B83]" />
-                </span>
-                <input
-                  type="text"
-                  value={newSubjectName}
-                  onChange={(e) => setNewSubjectName(e.target.value)}
-                  placeholder="New subject (e.g. Mathematics)"
-                  aria-label="New subject name"
-                  className="w-full rounded-xl border border-[#E0DCD2] bg-[#FFFFFF] py-2 pl-10 pr-3.5 text-[13.5px] text-[#141715] placeholder:text-[#9A9890] transition-colors focus:border-[#3E5C46] focus:outline-none"
-                />
-              </div>
-              <button
-                type="submit"
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#3E5C46] px-4 py-2 text-[13.5px] font-medium text-[#FAF9F6] transition-colors duration-150 hover:bg-[#324B39]"
-              >
-                <PlusIcon />
-                <span>Add Subject</span>
-              </button>
-            </form>
+          {/* Add New Subject Form */}
+          <form
+            onSubmit={handleAddSubject}
+            className="flex flex-col gap-3 rounded-xl border border-[#E6E3DB] bg-[#F7F5EF] p-4 sm:flex-row sm:items-center sm:p-5"
+          >
+            <input
+              type="text"
+              value={newSubjectName}
+              onChange={(e) => setNewSubjectName(e.target.value)}
+              placeholder="New subject name (e.g. Mathematics, Physics, Chemistry)"
+              aria-label="New subject name"
+              className="min-w-0 flex-1 rounded-lg border border-[#E6E3DB] bg-[#FAF9F6] px-3.5 py-2.5 text-[14px] text-[#111815] placeholder:text-[#8A8983] focus:border-[#486851] focus:outline-none"
+            />
+            <button
+              type="submit"
+              className="inline-flex shrink-0 items-center justify-center rounded-lg bg-[#486851] px-4 py-2.5 text-[13.5px] font-medium text-[#FAF9F6] transition-colors hover:bg-[#3B5642]"
+            >
+              Add Subject
+            </button>
+          </form>
 
-            <div className="relative flex items-center sm:col-span-5">
-              <span className="pointer-events-none absolute left-3.5">
-                <SearchIcon />
-              </span>
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search subjects, chapters, topics…"
-                aria-label="Search subjects, chapters, or topics"
-                className="w-full rounded-xl border border-[#E0DCD2] bg-[#FFFFFF] py-2 pl-10 pr-9 text-[13.5px] text-[#141715] placeholder:text-[#9A9890] transition-colors focus:border-[#3E5C46] focus:outline-none"
-              />
-              {searchQuery.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => setSearchQuery("")}
-                  aria-label="Clear search"
-                  className="absolute right-2.5 rounded-md p-1 text-[#8D8B83] transition-colors hover:bg-[#F4F2EC] hover:text-[#141715]"
-                >
-                  <ClearIcon />
-                </button>
-              )}
-            </div>
-          </div>
-
-          {/* Subjects Stack */}
-          {filteredSubjects.length === 0 ? (
-            <div className="flex flex-col items-center rounded-2xl border border-dashed border-[#DFDCD2] bg-[#FFFFFF] px-6 py-12 text-center">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#E8E5DC] bg-[#F8F6F1] text-[#3E5C46]">
-                <NavIcon name="subjects" className="h-5 w-5" />
-              </div>
-              <p className="mt-3.5 text-[14.5px] font-medium text-[#141715]">
-                {subjects.length === 0
-                  ? "No subjects added yet"
-                  : "No matching subjects, chapters, or topics"}
-              </p>
-              <p className="mt-1 text-[13px] text-[#7A7870]">
-                {subjects.length === 0
-                  ? "Create a subject above to organize your chapters and topics."
-                  : "Try adjusting or clearing your search query."}
+          {/* Subjects List */}
+          {subjects.length === 0 ? (
+            <div className="rounded-xl border border-dashed border-[#DCD8CE] bg-[#F7F5EF] px-6 py-12 text-center">
+              <p className="text-[15px] font-medium text-[#111815]">No subjects created yet</p>
+              <p className="mt-1 text-[13px] text-[#6E6D68]">
+                Add your first subject above, then organize its chapters and topics.
               </p>
             </div>
           ) : (
-            <div className="space-y-4">
-              {filteredSubjects.map((subj) => {
-                let totalTopics = 0;
-                let coveredTopics = 0;
-                for (const ch of subj.chapters) {
-                  totalTopics += ch.topics.length;
-                  coveredTopics += ch.topics.filter((t) => t.completed).length;
+            <div className="space-y-5">
+              {subjects.map((subject) => {
+                const isExpanded = expandedSubjects[subject.id] ?? true;
+                let subjTotal = 0;
+                let subjCovered = 0;
+                for (const c of subject.chapters) {
+                  subjTotal += c.topics.length;
+                  subjCovered += c.topics.filter((t) => t.completed).length;
                 }
-                const pct =
-                  totalTopics === 0 ? 0 : Math.round((coveredTopics / totalTopics) * 100);
-                const isExpanded = isSearching ? true : (expandedSubjects[subj.id] ?? false);
+                const subjPct =
+                  subjTotal === 0 ? 0 : Math.round((subjCovered / subjTotal) * 100);
 
                 return (
                   <section
-                    key={subj.id}
-                    ref={(el) => {
-                      subjectRefs.current[subj.id] = el;
-                    }}
-                    className="overflow-hidden rounded-2xl border border-[#E6E2D8] bg-[#FFFFFF]"
+                    key={subject.id}
+                    className="rounded-xl border border-[#E6E3DB] bg-[#F7F5EF] p-4 sm:p-6"
                   >
                     {/* Subject Header */}
-                    <div className="flex flex-col justify-between gap-3 px-5 py-4 sm:flex-row sm:items-center">
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E6E3DB] pb-3.5">
                       <button
                         type="button"
-                        onClick={() => handleToggleSubject(subj.id)}
-                        aria-expanded={isExpanded}
-                        className="group flex min-w-0 flex-1 items-center gap-3 text-left"
+                        onClick={() =>
+                          setExpandedSubjects((prev) => ({
+                            ...prev,
+                            [subject.id]: !isExpanded,
+                          }))
+                        }
+                        className="flex min-w-0 flex-1 items-center gap-2.5 text-left"
                       >
                         <ChevronIcon expanded={isExpanded} />
-                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F8F6F1] text-[#3E5C46]">
-                          <NavIcon name="subjects" />
-                        </span>
                         <div className="min-w-0">
-                          <h2 className="truncate text-[16px] font-semibold tracking-[-0.015em] text-[#141715]">
-                            {subj.name}
+                          <h2 className="truncate text-[16px] font-semibold text-[#111815] sm:text-[17px]">
+                            {subject.name}
                           </h2>
-                          <div className="mt-0.5 flex items-center gap-2.5 text-[12px] tabular-nums text-[#7A7870]">
-                            <span className="inline-flex items-center gap-1">
-                              <LayersIcon />
-                              {subj.chapters.length}{" "}
-                              {subj.chapters.length === 1 ? "chapter" : "chapters"}
-                            </span>
-                            <span>·</span>
-                            <span className="inline-flex items-center gap-1">
-                              <NavIcon name="covered" className="h-3.5 w-3.5 text-[#3E5C46]" />
-                              {coveredTopics}/{totalTopics} topics
-                            </span>
-                          </div>
+                          <p className="text-[12px] tabular-nums text-[#6E6D68]">
+                            {subject.chapters.length} chapters · {subjCovered}/{subjTotal} topics ({subjPct}%)
+                          </p>
                         </div>
                       </button>
 
-                      <div className="flex items-center gap-4 pl-10 sm:pl-0">
-                        <div className="flex items-center gap-2.5">
-                          <div className="h-1.5 w-24 overflow-hidden rounded-full bg-[#ECE8DF]">
-                            <div
-                              className="h-full rounded-full bg-[#3E5C46] transition-all duration-300"
-                              style={{ width: `${pct}%` }}
-                            />
-                          </div>
-                          <span className="w-9 text-right text-[13px] font-semibold tabular-nums text-[#3E5C46]">
-                            {pct}%
-                          </span>
-                        </div>
-
+                      <div className="flex items-center gap-2">
+                        <span className="rounded-md bg-[#EBF1EC] px-2.5 py-1 text-[12px] font-semibold tabular-nums text-[#486851]">
+                          {subjPct}%
+                        </span>
                         <button
                           type="button"
-                          onClick={() => handleDeleteSubject(subj.id)}
-                          aria-label={`Delete subject ${subj.name}`}
-                          className="rounded-lg p-1.5 text-[#8D8B83] transition-colors duration-150 hover:bg-[#FDF2F1] hover:text-[#B5372C]"
+                          onClick={() => void handleDeleteSubject(subject.id)}
+                          aria-label={`Delete subject ${subject.name}`}
+                          className="rounded-md p-1.5 text-[#6E6D68] transition-colors hover:bg-[#FDF2F1] hover:text-[#C43E32]"
                         >
                           <TrashIcon />
                         </button>
                       </div>
                     </div>
 
-                    {/* Expanded Chapters */}
                     {isExpanded && (
-                      <div className="border-t border-[#EFECE4] bg-[#FCFBFA]">
-                        {/* Add Chapter Row */}
+                      <div className="mt-4 space-y-4">
+                        {/* Add Chapter Form */}
                         <form
-                          onSubmit={(e) => handleAddChapter(e, subj.id)}
-                          className="flex items-center gap-2.5 border-b border-[#EFECE4] px-5 py-3"
+                          onSubmit={(e) => void handleAddChapter(e, subject.id)}
+                          className="flex flex-col gap-2 sm:flex-row"
                         >
-                          <FolderPlusIcon />
                           <input
                             type="text"
-                            value={chapterInputs[subj.id] ?? ""}
+                            value={chapterDrafts[subject.id] ?? ""}
                             onChange={(e) =>
-                              setChapterInputs((prev) => ({
+                              setChapterDrafts((prev) => ({
                                 ...prev,
-                                [subj.id]: e.target.value,
+                                [subject.id]: e.target.value,
                               }))
                             }
-                            placeholder={`Add chapter to ${subj.name}…`}
-                            aria-label={`Add chapter to ${subj.name}`}
-                            className="min-w-0 flex-1 bg-transparent text-[13px] text-[#141715] placeholder:text-[#9A9890] focus:outline-none"
+                            placeholder={`Add chapter to ${subject.name}…`}
+                            aria-label={`Add chapter to ${subject.name}`}
+                            className="min-w-0 flex-1 rounded-lg border border-[#E6E3DB] bg-[#FAF9F6] px-3 py-2 text-[13.5px] text-[#111815] placeholder:text-[#8A8983] focus:border-[#486851] focus:outline-none"
                           />
                           <button
                             type="submit"
-                            className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[#E2DFD5] bg-[#FFFFFF] px-2.5 py-1 text-[12px] font-medium text-[#141715] transition-colors duration-150 hover:bg-[#F4F2EC]"
+                            className="shrink-0 rounded-lg border border-[#486851] bg-[#FAF9F6] px-3.5 py-2 text-[13px] font-medium text-[#486851] transition-colors hover:bg-[#EBF1EC]"
                           >
-                            <PlusIcon />
-                            <span>Chapter</span>
+                            Add Chapter
                           </button>
                         </form>
 
-                        {subj.chapters.length === 0 ? (
-                          <div className="flex items-center justify-center gap-2 px-5 py-6 text-[12.5px] text-[#8D8B83]">
-                            <ChapterIcon />
-                            <span>No chapters added yet.</span>
-                          </div>
+                        {/* Chapters List */}
+                        {subject.chapters.length === 0 ? (
+                          <p className="rounded-lg border border-dashed border-[#DCD8CE] bg-[#FAF9F6] px-4 py-5 text-center text-[12.5px] text-[#6E6D68]">
+                            No chapters in {subject.name} yet.
+                          </p>
                         ) : (
-                          <div className="divide-y divide-[#EFECE4]">
-                            {subj.chapters.map((chap) => {
-                              const chTotal = chap.topics.length;
-                              const chCovered = chap.topics.filter((t) => t.completed).length;
+                          <div className="space-y-3">
+                            {subject.chapters.map((chapter) => {
+                              const chTotal = chapter.topics.length;
+                              const chCovered = chapter.topics.filter((t) => t.completed).length;
                               const chPct =
                                 chTotal === 0 ? 0 : Math.round((chCovered / chTotal) * 100);
-                              const chExpanded = isSearching
-                                ? true
-                                : (expandedChapters[chap.id] ?? false);
 
                               return (
                                 <div
-                                  key={chap.id}
-                                  ref={(el) => {
-                                    chapterRefs.current[chap.id] = el;
-                                  }}
-                                  className="px-5 py-3.5"
+                                  key={chapter.id}
+                                  className="rounded-lg border border-[#E6E3DB] bg-[#FAF9F6] p-3.5 sm:p-4"
                                 >
-                                  {/* Chapter Row */}
-                                  <div className="flex items-center justify-between gap-3">
+                                  {/* Chapter Title Row */}
+                                  <div className="flex items-center justify-between gap-2 border-b border-[#EFECE4] pb-2.5">
+                                    <div className="min-w-0">
+                                      <h3 className="truncate text-[14.5px] font-semibold text-[#111815]">
+                                        {chapter.title}
+                                      </h3>
+                                      <p className="text-[11.5px] tabular-nums text-[#6E6D68]">
+                                        {chCovered}/{chTotal} topics covered ({chPct}%)
+                                      </p>
+                                    </div>
                                     <button
                                       type="button"
-                                      onClick={() => handleToggleChapter(chap.id)}
-                                      aria-expanded={chExpanded}
-                                      className="group flex min-w-0 flex-1 items-center gap-2.5 text-left"
+                                      onClick={() =>
+                                        void handleDeleteChapter(subject.id, chapter.id)
+                                      }
+                                      aria-label={`Delete chapter ${chapter.title}`}
+                                      className="rounded-md p-1.5 text-[#6E6D68] transition-colors hover:bg-[#FDF2F1] hover:text-[#C43E32]"
                                     >
-                                      <ChevronIcon expanded={chExpanded} />
-                                      <ChapterIcon />
-                                      <span className="truncate text-[14px] font-medium text-[#141715]">
-                                        {chap.title}
-                                      </span>
+                                      <TrashIcon />
                                     </button>
-
-                                    <div className="flex shrink-0 items-center gap-3">
-                                      <span className="inline-flex items-center gap-1 text-[12px] tabular-nums text-[#7A7870]">
-                                        <NavIcon name="covered" className="h-3.5 w-3.5 text-[#3E5C46]" />
-                                        {chCovered}/{chTotal} · {chPct}%
-                                      </span>
-                                      <button
-                                        type="button"
-                                        onClick={() => handleDeleteChapter(subj.id, chap.id)}
-                                        aria-label={`Delete chapter ${chap.title}`}
-                                        className="rounded-lg p-1 text-[#9A9890] transition-colors duration-150 hover:bg-[#FDF2F1] hover:text-[#B5372C]"
-                                      >
-                                        <TrashIcon />
-                                      </button>
-                                    </div>
                                   </div>
 
-                                  {/* Smooth Scroll Topics Area */}
-                                  {chExpanded && (
-                                    <div
-                                      ref={(el) => {
-                                        topicListRefs.current[chap.id] = el;
-                                      }}
-                                      className="ml-6 mt-3 max-h-72 space-y-1.5 overflow-y-auto overscroll-y-contain scroll-smooth border-l border-[#E6E3D9] pl-4 pr-1"
-                                    >
-                                      {chap.topics.map((topic) => (
-                                        <div
+                                  {/* Topics Checklist */}
+                                  {chapter.topics.length > 0 && (
+                                    <ul className="mt-2.5 divide-y divide-[#EFECE4]">
+                                      {chapter.topics.map((topic) => (
+                                        <li
                                           key={topic.id}
-                                          className="group flex items-center justify-between gap-2 rounded-lg px-2 py-1.5 transition-colors duration-150 hover:bg-[#F4F2EC]/70"
+                                          className="flex items-center justify-between gap-2 py-2"
                                         >
                                           <button
                                             type="button"
                                             onClick={() =>
-                                              handleToggleTopic(subj.id, chap.id, topic.id)
+                                              void handleToggleTopic(
+                                                subject.id,
+                                                chapter.id,
+                                                topic.id
+                                              )
                                             }
                                             className="flex min-w-0 flex-1 items-center gap-2.5 text-left"
                                           >
                                             <span
-                                              className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-[5px] border transition-colors ${
+                                              className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-[4px] border transition-colors ${
                                                 topic.completed
-                                                  ? "border-[#3E5C46] bg-[#3E5C46] text-[#FAF9F6]"
-                                                  : "border-[#C7C3B8] bg-[#FFFFFF] text-transparent group-hover:border-[#3E5C46]"
+                                                  ? "border-[#486851] bg-[#486851] text-[#FAF9F6]"
+                                                  : "border-[#C8C4B8] bg-[#FFFFFF]"
                                               }`}
                                             >
-                                              <CheckIcon />
+                                              {topic.completed && <CheckIcon />}
                                             </span>
                                             <span
-                                              className={`truncate text-[13px] transition-colors ${
+                                              className={`text-[13.5px] ${
                                                 topic.completed
-                                                  ? "text-[#8D8B83] line-through"
-                                                  : "text-[#252826]"
+                                                  ? "text-[#6E6D68] line-through"
+                                                  : "text-[#1A1A1A]"
                                               }`}
                                             >
                                               {topic.title}
                                             </span>
                                           </button>
-
                                           <button
                                             type="button"
                                             onClick={() =>
-                                              handleDeleteTopic(subj.id, chap.id, topic.id)
+                                              void handleDeleteTopic(
+                                                subject.id,
+                                                chapter.id,
+                                                topic.id
+                                              )
                                             }
                                             aria-label={`Delete topic ${topic.title}`}
-                                            className="rounded p-1 text-[#A4A198] opacity-0 transition-opacity hover:bg-[#FDF2F1] hover:text-[#B5372C] group-hover:opacity-100 focus:opacity-100"
+                                            className="rounded-md p-1 text-[#8A8983] transition-colors hover:bg-[#FDF2F1] hover:text-[#C43E32]"
                                           >
                                             <TrashIcon />
                                           </button>
-                                        </div>
+                                        </li>
                                       ))}
-
-                                      {/* Inline Add Topic */}
-                                      <form
-                                        onSubmit={(e) => handleAddTopic(e, subj.id, chap.id)}
-                                        className="flex items-center gap-2 px-2 pt-1"
-                                      >
-                                        <TopicAddIcon />
-                                        <input
-                                          type="text"
-                                          value={topicInputs[chap.id] ?? ""}
-                                          onChange={(e) =>
-                                            setTopicInputs((prev) => ({
-                                              ...prev,
-                                              [chap.id]: e.target.value,
-                                            }))
-                                          }
-                                          placeholder="Add topic…"
-                                          aria-label={`Add topic to ${chap.title}`}
-                                          className="min-w-0 flex-1 rounded-lg border border-transparent bg-transparent px-2 py-1 text-[12.5px] text-[#141715] placeholder:text-[#9A9890] focus:border-[#E2DFD5] focus:bg-[#FFFFFF] focus:outline-none"
-                                        />
-                                        {(topicInputs[chap.id] ?? "").trim().length > 0 && (
-                                          <button
-                                            type="submit"
-                                            className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-[#3E5C46] px-2.5 py-1 text-[12px] font-medium text-[#FAF9F6] hover:bg-[#324B39]"
-                                          >
-                                            <PlusIcon />
-                                            <span>Add</span>
-                                          </button>
-                                        )}
-                                      </form>
-                                    </div>
+                                    </ul>
                                   )}
+
+                                  {/* Add Topic Form */}
+                                  <form
+                                    onSubmit={(e) =>
+                                      void handleAddTopic(e, subject.id, chapter.id)
+                                    }
+                                    className="mt-3 flex gap-2"
+                                  >
+                                    <input
+                                      type="text"
+                                      value={topicDrafts[chapter.id] ?? ""}
+                                      onChange={(e) =>
+                                        setTopicDrafts((prev) => ({
+                                          ...prev,
+                                          [chapter.id]: e.target.value,
+                                        }))
+                                      }
+                                      placeholder="Add topic…"
+                                      aria-label={`Add topic to ${chapter.title}`}
+                                      className="min-w-0 flex-1 rounded-md border border-[#E6E3DB] bg-[#FFFFFF] px-3 py-1.5 text-[13px] text-[#111815] placeholder:text-[#8A8983] focus:border-[#486851] focus:outline-none"
+                                    />
+                                    <button
+                                      type="submit"
+                                      className="shrink-0 rounded-md bg-[#486851] px-3 py-1.5 text-[12.5px] font-medium text-[#FAF9F6] transition-colors hover:bg-[#3B5642]"
+                                    >
+                                      Add
+                                    </button>
+                                  </form>
                                 </div>
                               );
                             })}
