@@ -35,24 +35,18 @@ const NAV_ITEMS: NavItem[] = [
   { label: "Statistics", href: "/dashboard/statistics", icon: "statistics" },
 ];
 
-function NavIcon({
-  name,
-  className = "h-4 w-4 shrink-0",
-}: {
-  name: NavItem["icon"];
-  className?: string;
-}) {
+function NavIcon({ name }: { name: NavItem["icon"] }) {
   switch (name) {
     case "overview":
       return (
-        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5 shrink-0" aria-hidden="true">
           <circle cx="10" cy="10" r="7" />
-          <path d="M10 6.5v3.8l2.4 1.7" />
+          <path d="M10 6v4l2.5 2" />
         </svg>
       );
     case "subjects":
       return (
-        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5 shrink-0" aria-hidden="true">
           <path d="M4.5 4A1.5 1.5 0 0 1 6 2.5h9.5v15H6A1.5 1.5 0 0 1 4.5 16V4Z" />
           <path d="M4.5 14.5H15.5" />
           <path d="M7.5 6.5h5" />
@@ -60,14 +54,14 @@ function NavIcon({
       );
     case "covered":
       return (
-        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5 shrink-0" aria-hidden="true">
           <path d="M17 10a7 7 0 1 1-2.05-4.95" />
           <path d="m7.5 10 2 2 4.5-4.5" />
         </svg>
       );
     case "statistics":
       return (
-        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5 shrink-0" aria-hidden="true">
           <path d="M4 16V10" />
           <path d="M10 16V4" />
           <path d="M16 16v-8" />
@@ -76,39 +70,9 @@ function NavIcon({
   }
 }
 
-function BrandMarkIcon() {
-  return (
-    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 shrink-0 text-[#FAF9F6]" aria-hidden="true">
-      <path d="M4 5.5 10 3l6 2.5v9L10 17l-6-2.5v-9Z" />
-      <path d="M10 3v14M4 5.5l6 2.5 6-2.5" />
-    </svg>
-  );
-}
-
-function UserBadgeIcon() {
-  return (
-    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5 shrink-0 text-[#7A7870]" aria-hidden="true">
-      <circle cx="10" cy="6.8" r="2.8" />
-      <path d="M4.8 16.2a5.5 5.5 0 0 1 10.4 0" />
-    </svg>
-  );
-}
-
-function MenuIcon({ open }: { open: boolean }) {
-  return open ? (
-    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" className="h-5 w-5 shrink-0" aria-hidden="true">
-      <path d="M5 5l10 10M15 5L5 15" />
-    </svg>
-  ) : (
-    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" className="h-5 w-5 shrink-0" aria-hidden="true">
-      <path d="M3 5.5h14M3 10h14M3 14.5h14" />
-    </svg>
-  );
-}
-
 function SignOutIcon() {
   return (
-    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 shrink-0" aria-hidden="true">
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5 shrink-0" aria-hidden="true">
       <path d="M12.5 3.5H6.5A1.5 1.5 0 0 0 5 5v10a1.5 1.5 0 0 0 1.5 1.5h6" />
       <path d="M10.5 10H17" />
       <path d="M14.5 7.5 17 10l-2.5 2.5" />
@@ -118,7 +82,7 @@ function SignOutIcon() {
 
 function SearchIcon() {
   return (
-    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 shrink-0 text-[#8D8B83]" aria-hidden="true">
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5 shrink-0 text-[#8D8B83]" aria-hidden="true">
       <circle cx="9" cy="9" r="5.5" />
       <path d="m13.2 13.2 3.3 3.3" />
     </svg>
@@ -127,7 +91,7 @@ function SearchIcon() {
 
 function ClearIcon() {
   return (
-    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" className="h-3.5 w-3.5 shrink-0" aria-hidden="true">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.85" strokeLinecap="round" className="h-4 w-4 shrink-0" aria-hidden="true">
       <path d="M4.5 4.5l7 7M11.5 4.5l-7 7" />
     </svg>
   );
@@ -135,24 +99,8 @@ function ClearIcon() {
 
 function CheckIcon() {
   return (
-    <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="h-3 w-3 shrink-0" aria-hidden="true">
+    <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 shrink-0" aria-hidden="true">
       <path d="m2.5 7.2 3 3 6-6.2" />
-    </svg>
-  );
-}
-
-function ArrowRightIcon() {
-  return (
-    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5 shrink-0" aria-hidden="true">
-      <path d="M3.5 8h9M9 4.5 12.5 8 9 11.5" />
-    </svg>
-  );
-}
-
-function SyncSpinnerIcon() {
-  return (
-    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" className="h-3.5 w-3.5 shrink-0 animate-spin text-[#3E5C46]" aria-hidden="true">
-      <path d="M10 3a7 7 0 1 1-6.3 4" />
     </svg>
   );
 }
@@ -241,24 +189,10 @@ export default function CoveredPage() {
   const [userId, setUserId] = useState<string | null>(null);
   const [storageKey, setStorageKey] = useState<string | null>(null);
   const [subjects, setSubjects] = useState<Subject[]>([]);
-  const [mobileOpen, setMobileOpen] = useState(false);
 
   const [subjectFilter, setSubjectFilter] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [isSaving, setIsSaving] = useState(false);
-
-  useEffect(() => {
-    setMobileOpen(false);
-  }, [pathname]);
-
-  useEffect(() => {
-    if (!mobileOpen) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setMobileOpen(false);
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [mobileOpen]);
 
   const hydrateFromRemote = useCallback(
     async (uid: string | null, key: string, isCancelled?: () => boolean) => {
@@ -389,52 +323,40 @@ export default function CoveredPage() {
 
   const sidebarContent = useMemo(
     () => (
-      <div className="flex h-full flex-col justify-between overflow-y-auto overscroll-y-contain scroll-smooth bg-[#F1EFE9] px-4 py-6">
-        <div className="min-w-0 space-y-7">
-          <div className="flex items-center justify-between px-1.5">
+      <div className="flex h-full flex-col justify-between overflow-y-auto overscroll-contain touch-pan-y bg-[#F7F5EF] px-4 py-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-[max(1.25rem,env(safe-area-inset-top))] sm:px-5 sm:py-6">
+        <div className="min-w-0 space-y-5">
+          <div className="flex items-center justify-between px-1">
             <Link
               href="/dashboard"
-              className="flex items-center gap-2.5 truncate text-[17px] font-semibold tracking-[-0.025em] text-[#141715]"
+              className="truncate text-[20px] font-semibold tracking-[-0.02em] text-[#111815]"
             >
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#3E5C46]">
-                <BrandMarkIcon />
-              </span>
-              <span className="truncate">SyllabusOS</span>
+              SyllabusOS
             </Link>
-            <button
-              type="button"
-              onClick={() => setMobileOpen(false)}
-              aria-label="Close navigation menu"
-              className="rounded-lg p-1.5 text-[#5C615E] transition-colors duration-150 hover:bg-[#E5E1D7] hover:text-[#141715] md:hidden"
-            >
-              <MenuIcon open={true} />
-            </button>
           </div>
 
-          <div className="min-w-0 border-b border-[#E3DFD5] px-2 pb-5">
-            <div className="flex items-center gap-1.5 text-[11px] font-medium tracking-[0.04em] text-[#7A7870]">
-              <UserBadgeIcon />
-              <span>Account</span>
-            </div>
+          <div className="min-w-0 rounded-2xl border border-[#E6E3DB] bg-[#FAF9F6] px-4 py-3">
+            <p className="text-[12px] font-semibold uppercase tracking-[0.12em] text-[#6E6D68]">
+              Logged in as
+            </p>
             <p
               title={email ?? undefined}
-              className="mt-1 truncate text-[13px] font-medium text-[#141715]"
+              className="mt-0.5 truncate text-[15px] font-medium text-[#111815]"
             >
               {email ?? "Active session"}
             </p>
           </div>
 
-          <nav aria-label="Dashboard navigation" className="space-y-1">
+          <nav aria-label="Dashboard navigation" className="space-y-1.5">
             {NAV_ITEMS.map((item) => {
               const isActive = pathname === item.href;
               return (
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13.5px] font-medium transition-colors duration-150 ${
+                  className={`flex min-h-12 items-center gap-3 rounded-xl px-4 py-2.5 text-[16px] font-medium transition-colors duration-150 ${
                     isActive
-                      ? "bg-[#3E5C46] text-[#FAF9F6]"
-                      : "text-[#2C2F2D] hover:bg-[#E6E2D8]"
+                      ? "bg-[#486851] text-[#FAF9F6]"
+                      : "text-[#1A1A1A] hover:bg-[#ECE8DE]"
                   }`}
                 >
                   <NavIcon name={item.icon} />
@@ -445,11 +367,11 @@ export default function CoveredPage() {
           </nav>
         </div>
 
-        <div className="border-t border-[#E3DFD5] pt-4">
+        <div className="mt-8 border-t border-[#E6E3DB] pt-4">
           <form action={logout}>
             <button
               type="submit"
-              className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-[#E3C7C3] bg-[#FFFFFF] px-3 py-2 text-[13px] font-medium text-[#B5372C] transition-colors duration-150 hover:bg-[#FDF2F1]"
+              className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#C43E32] px-4 py-2.5 text-[16px] font-semibold text-[#FAF9F6] transition-colors duration-150 hover:bg-[#A83227]"
             >
               <SignOutIcon />
               <span>Sign out</span>
@@ -463,99 +385,77 @@ export default function CoveredPage() {
 
   return (
     <div
-      className="min-h-screen w-full overflow-x-hidden bg-[#F8F6F1] text-[#141715] antialiased md:flex"
+      className="min-h-dvh w-full overflow-x-clip bg-[#FAF9F6] text-[17px] text-[#1A1A1A] antialiased md:flex"
       style={{
         fontFamily:
           '"Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
       }}
     >
-      {/* Mobile Header */}
-      <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-[#E6E2D8] bg-[#F8F6F1]/90 px-4 backdrop-blur-md md:hidden">
+      {/* Mobile Safe-Area Header */}
+      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-[#E6E3DB] bg-[#FAF9F6]/95 px-4 pt-[max(0.5rem,env(safe-area-inset-top))] pb-2.5 backdrop-blur md:hidden">
         <Link
           href="/dashboard"
-          className="flex items-center gap-2 text-[16px] font-semibold tracking-[-0.02em] text-[#141715]"
+          className="truncate text-[19px] font-semibold tracking-[-0.02em] text-[#111815]"
         >
-          <span className="flex h-6 w-6 items-center justify-center rounded-md bg-[#3E5C46]">
-            <BrandMarkIcon />
-          </span>
-          <span>SyllabusOS</span>
+          SyllabusOS
         </Link>
-        <button
-          type="button"
-          onClick={() => setMobileOpen(true)}
-          aria-label="Open navigation menu"
-          aria-expanded={mobileOpen}
-          className="inline-flex items-center gap-2 rounded-lg border border-[#E0DCD2] bg-[#F1EFE9] px-3 py-1.5 text-[13px] font-medium text-[#141715] transition-colors duration-150 hover:bg-[#E6E2D8]"
-        >
-          <MenuIcon open={false} />
-          <span>Menu</span>
-        </button>
+        <div className="flex items-center gap-2">
+          {isSaving && (
+            <span className="text-[13px] font-medium text-[#486851]">Saving…</span>
+          )}
+          <form action={logout}>
+            <button
+              type="submit"
+              aria-label="Sign out"
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-[#E6E3DB] bg-[#F7F5EF] px-3.5 py-1.5 text-[14px] font-semibold text-[#C43E32] transition-colors active:bg-[#ECE8DE]"
+            >
+              <SignOutIcon />
+              <span>Sign out</span>
+            </button>
+          </form>
+        </div>
       </header>
 
-      {/* Mobile Drawer */}
-      <div
-        className={`fixed inset-0 z-40 flex transition-opacity duration-200 ease-out md:hidden ${
-          mobileOpen ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"
-        }`}
-        role="dialog"
-        aria-modal="true"
-        aria-hidden={!mobileOpen}
-      >
-        <div
-          className="fixed inset-0 bg-[#141715]/25 backdrop-blur-[1px] transition-opacity duration-200"
-          onClick={() => setMobileOpen(false)}
-        />
-        <aside
-          className={`relative z-10 h-full w-[82vw] max-w-xs border-r border-[#E3DFD5] bg-[#F1EFE9] will-change-transform transition-transform duration-200 ease-out ${
-            mobileOpen ? "translate-x-0" : "-translate-x-full"
-          }`}
-        >
-          {sidebarContent}
-        </aside>
-      </div>
-
       {/* Desktop Sidebar */}
-      <aside className="hidden w-60 shrink-0 border-r border-[#E6E2D8] bg-[#F1EFE9] md:sticky md:top-0 md:block md:h-screen">
+      <aside className="hidden w-64 shrink-0 border-r border-[#E6E3DB] bg-[#F7F5EF] md:sticky md:top-0 md:block md:h-dvh lg:w-72">
         {sidebarContent}
       </aside>
 
       {/* Main Content */}
       <main
         ref={mainScrollRef}
-        className="min-w-0 flex-1 overflow-y-auto overscroll-y-contain scroll-smooth px-5 py-7 sm:px-8 sm:py-9 lg:px-12 lg:py-10 md:h-screen"
+        className="min-w-0 flex-1 px-3.5 py-5 pb-[max(5.5rem,calc(env(safe-area-inset-bottom)+4.5rem))] sm:px-6 sm:py-8 md:pb-[max(3rem,env(safe-area-inset-bottom))] lg:px-10 lg:py-10"
       >
-        <div className="mx-auto max-w-5xl space-y-7 pb-8">
+        <div className="mx-auto max-w-6xl space-y-5 sm:space-y-6">
           {/* Header */}
-          <div className="flex flex-col justify-between gap-4 border-b border-[#E6E2D8] pb-6 sm:flex-row sm:items-end">
-            <div className="flex items-start gap-3.5">
-              <div className="mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#E0DCD2] bg-[#FFFFFF] text-[#3E5C46]">
-                <NavIcon name="covered" className="h-5 w-5" />
+          <div className="flex flex-col justify-between gap-4 border-b border-[#E6E3DB] pb-5 sm:flex-row sm:items-end">
+            <div className="flex min-w-0 items-start gap-3 sm:items-center sm:gap-3.5">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-[#E6E3DB] bg-[#F7F5EF] text-[#486851] sm:h-12 sm:w-12">
+                <NavIcon name="covered" />
               </div>
-              <div>
-                <p className="text-[12px] font-medium text-[#3E5C46]">Completion Log</p>
-                <h1 className="mt-0.5 text-[26px] font-semibold tracking-[-0.03em] text-[#141715]">
+              <div className="min-w-0">
+                <h1 className="text-[28px] font-semibold leading-tight tracking-[-0.025em] text-[#111815] sm:text-[34px]">
                   Covered
                 </h1>
-                <p className="mt-0.5 text-[13px] tabular-nums text-[#7A7870]">
-                  {summary.completedTopics} of {summary.totalTopics} topics covered (
+                <p className="mt-1 text-[15px] leading-snug tabular-nums text-[#525754] sm:text-[16px]">
+                  {summary.completedTopics} of {summary.totalTopics} covered (
                   {summary.completionPercent}%)
                 </p>
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2.5">
+            <div className="flex items-center gap-3">
               {isSaving && (
-                <span className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[#3E5C46]">
-                  <SyncSpinnerIcon />
-                  <span>Saving…</span>
+                <span className="hidden text-[15px] font-medium text-[#486851] sm:inline">
+                  Saving…
                 </span>
               )}
               <Link
                 href="/dashboard/subjects"
-                className="inline-flex items-center gap-2 rounded-xl bg-[#3E5C46] px-4 py-2 text-[13px] font-medium text-[#FAF9F6] transition-colors hover:bg-[#324B39]"
+                className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#486851] px-5 py-2.5 text-[16px] font-semibold text-[#FAF9F6] transition-colors duration-150 active:scale-[0.99] hover:bg-[#3B5642] sm:w-auto"
               >
+                <NavIcon name="subjects" />
                 <span>Manage Subjects</span>
-                <ArrowRightIcon />
               </Link>
             </div>
           </div>
@@ -563,7 +463,7 @@ export default function CoveredPage() {
           {/* Search & Subject Filter */}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
             <div className="relative flex items-center sm:col-span-8">
-              <span className="pointer-events-none absolute left-3.5">
+              <span className="pointer-events-none absolute left-4">
                 <SearchIcon />
               </span>
               <input
@@ -572,14 +472,14 @@ export default function CoveredPage() {
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search covered topics, chapters, or subjects…"
                 aria-label="Search covered topics"
-                className="w-full rounded-xl border border-[#E0DCD2] bg-[#FFFFFF] py-2 pl-10 pr-9 text-[13.5px] text-[#141715] placeholder:text-[#9A9890] transition-colors focus:border-[#3E5C46] focus:outline-none"
+                className="min-h-12 w-full rounded-xl border border-[#E6E3DB] bg-[#FFFFFF] py-2.5 pl-11 pr-11 text-[16px] text-[#111815] placeholder:text-[#9A9890] focus:border-[#486851] focus:outline-none"
               />
               {searchQuery.length > 0 && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery("")}
                   aria-label="Clear search"
-                  className="absolute right-2.5 rounded-md p-1 text-[#8D8B83] transition-colors hover:bg-[#F4F2EC] hover:text-[#141715]"
+                  className="absolute right-2 flex h-9 w-9 items-center justify-center rounded-lg text-[#8D8B83] active:bg-[#F4F2EC] hover:text-[#111815]"
                 >
                   <ClearIcon />
                 </button>
@@ -591,7 +491,7 @@ export default function CoveredPage() {
                 value={subjectFilter}
                 onChange={(e) => setSubjectFilter(e.target.value)}
                 aria-label="Filter covered topics by subject"
-                className="w-full rounded-xl border border-[#E0DCD2] bg-[#FFFFFF] px-3.5 py-2 text-[13.5px] font-medium text-[#141715] focus:border-[#3E5C46] focus:outline-none"
+                className="min-h-12 w-full rounded-xl border border-[#E6E3DB] bg-[#FFFFFF] px-4 py-2.5 text-[16px] font-medium text-[#111815] focus:border-[#486851] focus:outline-none"
               >
                 <option value="all">All subjects ({allCoveredEntries.length})</option>
                 {subjects.map((s) => (
@@ -604,26 +504,32 @@ export default function CoveredPage() {
           </div>
 
           {/* Covered Topics List */}
-          <section className="overflow-hidden rounded-2xl border border-[#E6E2D8] bg-[#FFFFFF]">
-            <div className="flex items-center justify-between border-b border-[#EFECE4] px-6 py-4">
-              <h2 className="text-[15px] font-semibold tracking-[-0.015em] text-[#141715]">
+          <section className="overflow-hidden rounded-2xl border border-[#E6E3DB] bg-[#F7F5EF]">
+            <div className="flex items-center justify-between gap-2 border-b border-[#E6E3DB] px-4 py-4 sm:px-5">
+              <h2 className="text-[18px] font-semibold text-[#111815] sm:text-[20px]">
                 Completed Topics
               </h2>
-              <span className="text-[12px] tabular-nums text-[#7A7870]">
-                Showing {filteredCovered.length}
+              <span className="shrink-0 rounded-full bg-[#FAF9F6] px-3 py-1 text-[14px] font-medium tabular-nums text-[#6E6D68]">
+                {filteredCovered.length}
               </span>
             </div>
 
             {filteredCovered.length === 0 ? (
-              <div className="px-6 py-12 text-center text-[13px] text-[#7A7870]">
+              <div className="bg-[#FAF9F6] px-5 py-12 text-center text-[16px] text-[#6E6D68] sm:px-6 sm:py-14">
                 {allCoveredEntries.length === 0 ? (
                   <>
                     No topics marked covered yet. Check off topics in{" "}
-                    <Link href="/dashboard/overview" className="font-medium text-[#3E5C46] underline">
+                    <Link
+                      href="/dashboard/overview"
+                      className="font-semibold text-[#486851] underline underline-offset-4"
+                    >
                       Overview
                     </Link>{" "}
                     or{" "}
-                    <Link href="/dashboard/subjects" className="font-medium text-[#3E5C46] underline">
+                    <Link
+                      href="/dashboard/subjects"
+                      className="font-semibold text-[#486851] underline underline-offset-4"
+                    >
                       Subjects
                     </Link>
                     .
@@ -633,11 +539,11 @@ export default function CoveredPage() {
                 )}
               </div>
             ) : (
-              <div className="divide-y divide-[#EFECE4]">
+              <div className="divide-y divide-[#E6E3DB] bg-[#FAF9F6]">
                 {filteredCovered.map((entry) => (
                   <div
                     key={entry.topic.id}
-                    className="flex items-center justify-between gap-4 px-6 py-3.5 transition-colors hover:bg-[#FCFBFA]"
+                    className="flex flex-col gap-2.5 px-4 py-3.5 transition-colors active:bg-[#F7F5EF] sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-5"
                   >
                     <button
                       type="button"
@@ -648,23 +554,23 @@ export default function CoveredPage() {
                           entry.topic.id
                         )
                       }
-                      title="Click to unmark as covered"
-                      className="flex min-w-0 flex-1 items-start gap-3 text-left"
+                      title="Tap to unmark as covered"
+                      className="flex min-h-12 min-w-0 flex-1 items-start gap-3 text-left sm:items-center"
                     >
-                      <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-[5px] border border-[#3E5C46] bg-[#3E5C46] text-[#FAF9F6]">
+                      <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-[#486851] bg-[#486851] text-[#FAF9F6] sm:mt-0">
                         <CheckIcon />
                       </span>
-                      <div className="min-w-0">
-                        <p className="text-[13.5px] font-medium text-[#141715]">
+                      <div className="min-w-0 flex-1">
+                        <p className="break-words text-[16px] font-medium leading-snug text-[#111815] sm:text-[17px]">
                           {entry.topic.title}
                         </p>
-                        <p className="mt-0.5 truncate text-[11.5px] text-[#7A7870]">
+                        <p className="mt-0.5 break-words text-[14px] text-[#6E6D68]">
                           {entry.subjectName} · {entry.chapterTitle}
                         </p>
                       </div>
                     </button>
 
-                    <span className="shrink-0 rounded-full bg-[#F2F7F3] px-3 py-1 text-[11.5px] font-medium text-[#3E5C46]">
+                    <span className="self-start rounded-full bg-[#EBF1EC] px-3 py-1 text-[13px] font-semibold text-[#486851] sm:shrink-0 sm:self-center">
                       {entry.subjectName}
                     </span>
                   </div>
@@ -674,6 +580,36 @@ export default function CoveredPage() {
           </section>
         </div>
       </main>
+
+      {/* Mobile Bottom Navbar */}
+      <nav
+        aria-label="Mobile bottom navigation"
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-[#E6E3DB] bg-[#FAF9F6]/95 pb-[max(0.35rem,env(safe-area-inset-bottom))] backdrop-blur md:hidden"
+      >
+        <div className="grid grid-cols-4">
+          {NAV_ITEMS.map((item) => {
+            const isActive = pathname === item.href;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`flex min-h-14 flex-col items-center justify-center gap-1 px-1 text-[11.5px] font-semibold transition-colors ${
+                  isActive ? "text-[#486851]" : "text-[#6E6D68] active:text-[#111815]"
+                }`}
+              >
+                <span
+                  className={`flex h-7 w-11 items-center justify-center rounded-full ${
+                    isActive ? "bg-[#EBF1EC] text-[#486851]" : ""
+                  }`}
+                >
+                  <NavIcon name={item.icon} />
+                </span>
+                <span className="truncate">{item.label}</span>
+              </Link>
+            );
+          })}
+        </div>
+      </nav>
     </div>
   );
 }
