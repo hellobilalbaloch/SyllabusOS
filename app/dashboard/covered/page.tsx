@@ -35,18 +35,24 @@ const NAV_ITEMS: NavItem[] = [
   { label: "Statistics", href: "/dashboard/statistics", icon: "statistics" },
 ];
 
-function NavIcon({ name }: { name: NavItem["icon"] }) {
+function NavIcon({
+  name,
+  className = "h-5 w-5 shrink-0",
+}: {
+  name: NavItem["icon"];
+  className?: string;
+}) {
   switch (name) {
     case "overview":
       return (
-        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5 shrink-0" aria-hidden="true">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
           <circle cx="10" cy="10" r="7" />
           <path d="M10 6v4l2.5 2" />
         </svg>
       );
     case "subjects":
       return (
-        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5 shrink-0" aria-hidden="true">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
           <path d="M4.5 4A1.5 1.5 0 0 1 6 2.5h9.5v15H6A1.5 1.5 0 0 1 4.5 16V4Z" />
           <path d="M4.5 14.5H15.5" />
           <path d="M7.5 6.5h5" />
@@ -54,20 +60,29 @@ function NavIcon({ name }: { name: NavItem["icon"] }) {
       );
     case "covered":
       return (
-        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5 shrink-0" aria-hidden="true">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
           <path d="M17 10a7 7 0 1 1-2.05-4.95" />
           <path d="m7.5 10 2 2 4.5-4.5" />
         </svg>
       );
     case "statistics":
       return (
-        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5 shrink-0" aria-hidden="true">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
           <path d="M4 16V10" />
           <path d="M10 16V4" />
           <path d="M16 16v-8" />
         </svg>
       );
   }
+}
+
+function UserBadgeIcon() {
+  return (
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5 shrink-0 text-[#7A7870]" aria-hidden="true">
+      <circle cx="10" cy="6.8" r="2.8" />
+      <path d="M4.8 16.2a5.5 5.5 0 0 1 10.4 0" />
+    </svg>
+  );
 }
 
 function SignOutIcon() {
@@ -323,9 +338,9 @@ export default function CoveredPage() {
 
   const sidebarContent = useMemo(
     () => (
-      <div className="flex h-full flex-col justify-between overflow-y-auto overscroll-contain touch-pan-y bg-[#F7F5EF] px-4 py-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-[max(1.25rem,env(safe-area-inset-top))] sm:px-5 sm:py-6">
-        <div className="min-w-0 space-y-5">
-          <div className="flex items-center justify-between px-1">
+      <div className="flex h-full flex-col justify-between overflow-y-auto overscroll-y-contain scroll-smooth bg-[#F7F5EF] px-4 py-6">
+        <div className="min-w-0 space-y-6">
+          <div className="flex items-center justify-between px-1.5">
             <Link
               href="/dashboard"
               className="truncate text-[20px] font-semibold tracking-[-0.02em] text-[#111815]"
@@ -335,9 +350,10 @@ export default function CoveredPage() {
           </div>
 
           <div className="min-w-0 rounded-2xl border border-[#E6E3DB] bg-[#FAF9F6] px-4 py-3">
-            <p className="text-[12px] font-semibold uppercase tracking-[0.12em] text-[#6E6D68]">
-              Logged in as
-            </p>
+            <div className="flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.12em] text-[#6E6D68]">
+              <UserBadgeIcon />
+              <span>Logged in as</span>
+            </div>
             <p
               title={email ?? undefined}
               className="mt-0.5 truncate text-[15px] font-medium text-[#111815]"
@@ -391,7 +407,7 @@ export default function CoveredPage() {
           '"Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
       }}
     >
-      {/* Mobile Safe-Area Header */}
+      {/* Mobile Safe-Area Header (no Menu button) */}
       <header className="sticky top-0 z-30 flex items-center justify-between border-b border-[#E6E3DB] bg-[#FAF9F6]/95 px-4 pt-[max(0.5rem,env(safe-area-inset-top))] pb-2.5 backdrop-blur md:hidden">
         <Link
           href="/dashboard"
@@ -421,7 +437,7 @@ export default function CoveredPage() {
         {sidebarContent}
       </aside>
 
-      {/* Main Content */}
+      {/* Main Scrollable Content */}
       <main
         ref={mainScrollRef}
         className="min-w-0 flex-1 px-3.5 py-5 pb-[max(5.5rem,calc(env(safe-area-inset-bottom)+4.5rem))] sm:px-6 sm:py-8 md:pb-[max(3rem,env(safe-area-inset-bottom))] lg:px-10 lg:py-10"
@@ -431,14 +447,14 @@ export default function CoveredPage() {
           <div className="flex flex-col justify-between gap-4 border-b border-[#E6E3DB] pb-5 sm:flex-row sm:items-end">
             <div className="flex min-w-0 items-start gap-3 sm:items-center sm:gap-3.5">
               <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-[#E6E3DB] bg-[#F7F5EF] text-[#486851] sm:h-12 sm:w-12">
-                <NavIcon name="covered" />
+                <NavIcon name="covered" className="h-5 w-5" />
               </div>
               <div className="min-w-0">
                 <h1 className="text-[28px] font-semibold leading-tight tracking-[-0.025em] text-[#111815] sm:text-[34px]">
                   Covered
                 </h1>
                 <p className="mt-1 text-[15px] leading-snug tabular-nums text-[#525754] sm:text-[16px]">
-                  {summary.completedTopics} of {summary.totalTopics} covered (
+                  {summary.completedTopics} of {summary.totalTopics} topics covered (
                   {summary.completionPercent}%)
                 </p>
               </div>
